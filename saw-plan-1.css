@@ -46,3 +46,10 @@ body:not(.desk-open){background:#e5e9e6;color:#203755}
 @media(min-width:761px){
  #workingBench .buttons{grid-template-columns:1fr auto 1.1fr;max-width:495px;margin-left:auto;width:100%}
 }
+
+/* Close the work ticket in the same spot as the saw, without another modal. */
+#workingBench .buttons.with-receipt{grid-template-columns:minmax(0,1fr) minmax(84px,auto);align-items:center}
+#workingBench .buttons.with-receipt #axis,#workingBench .buttons.with-receipt .step{display:none}
+#workingBench .cut-receipt:not([hidden]){display:grid;gap:4px;padding:3px 6px 3px 0;text-align:left;white-space:normal;color:var(--chalk)}
+#workingBench .cut-receipt strong{font:750 .94rem/1.1 system-ui,sans-serif}
+#workingBench .cut-receipt span{font:500 .78rem/1.3 ui-monospace,monospace}

@@ -233,8 +233,29 @@ function changeAxis() {
   st.message=axisName()+' set at '+st.mark+'″.';
   draw();
 }
+// Catalog par is proven by the developer-only guillotine solver; never suggest a cut.
+const catalogPar={run:5,ferry:6,lyric:7,practice:[2,2,3]};
+function displayReceipt(end, final) {
+  const show=end&&(!isRun()||final);
+  const receipt=el('cutReceipt');
+  receipt.hidden=!show;
+  receipt.parentElement.classList.toggle('with-receipt',show);
+  if(!show){el('next').removeAttribute('aria-describedby');return;}
+  el('next').setAttribute('aria-describedby','cutReceipt');
+  const par=isRun()?catalogPar[mode]:catalogPar.practice[st.j];
+  const n=isRun()?st.total:st.cuts;
+  const exact=n===par&&(!isRun()||st.bought===0);
+  el('receiptTitle').textContent=exact?'Perfect cut sheet':'Filed cut sheet';
+  if(isRun()) {
+    const tally=(extra,cuts)=>(extra+1)+' '+(extra?'planks':'plank')+' / '+cuts+' cuts';
+    el('receiptLine').textContent='Yours: '+tally(st.bought,n)+'. Best on one plank: '+par+' cuts.';
+  } else {
+    el('receiptLine').textContent='Yours: '+n+' cuts. Minimum: '+par+'.';
+  }
+}
 function displayTicket() {
   const J=current(), end=complete(), final=end&&st.j===lineup().length-1;
+  displayReceipt(end,final);
   el('folio').textContent=String(st.j+1).padStart(2,'0')+' / '+String(lineup().length).padStart(2,'0');
   el('jobNo').textContent='Nº '+String(st.j+(isRun()?contracts[mode].first:14));
   el('job').textContent=J.name;
