@@ -54,10 +54,20 @@ body:not(.desk-open){background:#e5e9e6;color:#203755}
 #workingBench .cut-receipt strong{font:750 .94rem/1.1 system-ui,sans-serif}
 #workingBench .cut-receipt span{font:500 .78rem/1.3 ui-monospace,monospace}
 
-/* A pencil gauge beside the stock stamp: no ticket matching, only measurements. */
-#workingBench #stockCaption{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px;line-height:1.4}
-#cutPlan:not([hidden]){font:650 clamp(.73rem,1.35vw,.87rem)/1.4 ui-monospace,monospace;letter-spacing:-.025em;text-transform:none;background:var(--desk);padding-inline:3px;color:#253e59}
-
+/* Keep the required piece separate from the work and its controls. */
+#workingBench #goal{display:block;flex:0 0 100%;margin:0;color:#223e62;font:750 clamp(1.05rem,3.8vw,1.3rem)/1.25 system-ui,sans-serif;letter-spacing:-.02em}
+#workingBench #goal.done,#workingBench #orders li.done{color:#315b3d}
+#workingBench #goal+ #desc{margin-top:6px}
+#workingBench #stockCaption{justify-content:flex-start;line-height:1.4;text-transform:none}
+#workingBench footer #supply{color:#415471;font-size:.73rem;font-weight:650}
+#workingBench .rack button[aria-pressed=true]{background:#d7e0e2}
+@media(max-width:760px){
+ #workingBench #orders{flex:0 0 100%;gap:2px 12px}
+ #workingBench #orders li{font-size:.72rem}
+ #workingBench .buttons button{white-space:normal}
+ #workingBench .step button{min-width:36px}
+}
+@media(max-width:390px){#workingBench footer #supply{padding-inline:2px}}
 /* A restart is a separate slip, not another live tool on the bench. */
 #rewindDialog{box-sizing:border-box;width:min(23rem,calc(100vw - 28px));max-width:none;padding:1.15rem 1.25rem;border:2px solid #294769;border-top:5px solid #a53727;background:#faf2df;color:#253e59;text-align:left}
 #rewindDialog::backdrop{background:rgb(32 47 58 / .55)}
@@ -67,3 +77,9 @@ body:not(.desk-open){background:#e5e9e6;color:#203755}
 #rewindDialog button{flex:1;min-height:44px;padding:.4rem .5rem;font:650 .86rem/1.15 system-ui;border:1px solid #294769;cursor:pointer}
 #keepTicket{background:#294769;color:#fff8e8}
 #discardTicket{background:transparent;color:#873123}
+
+#workingBench #note.short-stock{color:#873123;font-weight:650}
+
+#workingBench #goal.failed{color:#873123}
+#workingBench .run-ended .buttons{grid-template-columns:minmax(0,1fr)}
+#workingBench .run-ended #next{justify-self:end;padding-inline:1rem}

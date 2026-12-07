@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="workshop.css">
 <link rel="stylesheet" href="orderbook.css?v=1">
 <link rel="stylesheet" href="cutting-floor-1.css">
-<link rel="stylesheet" href="saw-plan-1.css?v=restart-slip-1">
+<link rel="stylesheet" href="saw-plan-1.css?v=one-board-1">
 <meta name="apple-mobile-web-app-title" content="Offcut">
 <link rel="apple-touch-icon" sizes="180x180" href="offcut-icon-180.png">
 <link rel="icon" sizes="192x192" href="offcut-icon-192.png" type="image/png">
@@ -21,7 +21,7 @@
     <div class="coverbody">
       <div class="coverhead">
         <h1 id="coverTitle"><img src="woodtype.svg" width="364" height="168" alt="Offcut Orders"></h1>
-        <p>Cut one board to fill a run of orders. Keep the scraps for the next job.</p>
+        <p>Cut the pieces each job asks for. Use the leftovers on the next job. You get one board. Finish every job in as few cuts as you can.</p>
       </div>
       <div class="engraving" aria-hidden="true"><img src="jack-plane.svg" width="560" height="385" alt=""><div class="engraving-rule"></div></div>
       <nav class="tickets" aria-labelledby="deskLegend">
@@ -50,23 +50,23 @@
   <main>
     <aside>
       <div class="ticketTop" hidden><span id="jobNo"></span></div>
-      <h2 id="job"></h2><p id="desc"></p>
+      <h2 id="job"></h2><p id="goal" aria-live="polite"></p><p id="desc"></p>
       <svg id="draft" viewBox="0 0 170 72" aria-hidden="true"></svg>
       <ol id="orders"></ol>
       <div class="pencil" id="pencil"></div>
     </aside>
     <section class="mat">
-      <div class="matlabel" id="stockCaption"><span id="stock"></span><span id="cutPlan" hidden></span></div>
+      <div class="matlabel" id="stockCaption"><span id="stock"></span></div>
       <svg id="board" viewBox="50 12 580 364" role="group" aria-label="Cutting mat with selectable boards"></svg>
-      <div class="rack" id="rack" hidden><div id="blanks" aria-label="Select a piece of stock"></div><button id="supply">Add 6×4 stock</button></div>
+      <div class="rack" id="rack" hidden><div id="blanks" aria-label="Select a piece of stock"></div></div>
     </section>
   </main>
   <section class="tools">
     <div class="buttons">
       <div class="cut-receipt" id="cutReceipt" hidden><strong id="receiptTitle"></strong><span id="receiptLine"></span></div>
-      <button id="axis" title="Change cut direction (R)"></button>
+      <button id="axis" title="Turn the saw (R)"></button>
       <div class="step"><button id="minus" aria-label="Move cut one inch left or up">−</button><span id="mark"></span><button id="plus" aria-label="Move cut one inch right or down">+</button></div>
-      <button class="saw" id="cut" aria-describedby="cutPlan">Saw cut</button><button id="next" class="saw" hidden>Next job →</button>
+      <button class="saw" id="cut">Make cut</button><button id="next" class="saw" hidden>Next job →</button>
     </div>
     <div class="status"><strong id="note" aria-live="polite"></strong></div>
   </section>
@@ -78,7 +78,7 @@
 </dialog>
 <div class="back"><a href="https://github.com/Ryambriel/offcut-play">GitHub</a></div>
 </div>
-<script src="game.js?v=restart-slip-1"></script>
+<script src="game.js?v=one-board-1"></script>
 <script src="orderbook.js?v=street-organ-1"></script>
 </body>
 </html>
