@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="workshop.css">
 <link rel="stylesheet" href="orderbook.css?v=1">
 <link rel="stylesheet" href="cutting-floor-1.css">
-<link rel="stylesheet" href="saw-plan-1.css?v=window-seat-1">
+<link rel="stylesheet" href="saw-plan-case-stops-1.css">
 <meta name="apple-mobile-web-app-title" content="Offcut">
 <link rel="apple-touch-icon" sizes="180x180" href="offcut-icon-180.png">
 <link rel="icon" sizes="192x192" href="offcut-icon-192.png" type="image/png">
@@ -34,6 +34,7 @@
         <button id="deskLoom" class="stub" data-bench="loom" hidden><span class="stubno" aria-hidden="true">06</span><span class="stubname">Loom frame</span><span class="stubstate">4 jobs</span><span class="turn" aria-hidden="true"></span></button>
         <button id="deskApothecary" class="stub" data-bench="apothecary" hidden><span class="stubno" aria-hidden="true">07</span><span class="stubname">Apothecary cabinet</span><span class="stubstate">3 jobs</span><span class="turn" aria-hidden="true"></span></button>
         <button id="deskWindow" class="stub" data-bench="window" hidden><span class="stubno" aria-hidden="true">08</span><span class="stubname">Window seat</span><span class="stubstate">4 jobs</span><span class="turn" aria-hidden="true"></span></button>
+        <button id="deskPacking" class="stub" data-bench="packing" hidden><span class="stubno" aria-hidden="true">09</span><span class="stubname">Clockmaker’s case</span><span class="stubstate">4 jobs</span><span class="turn" aria-hidden="true"></span></button>
       </nav>
     </div>
     <footer class="bookfoot"><button id="deskPractice" data-bench="practice">Practice cuts<span id="practiceState">Three short tickets</span></button><span aria-hidden="true" class="bookend"><i></i><i></i><i></i></span></footer>
@@ -49,7 +50,7 @@
   <nav aria-label="Workshop modes" class="modeselect">
     <div><button id="campaignMode" aria-pressed="true">Stock run</button><button id="classicMode" aria-pressed="false">Practice tickets</button></div>
   </nav>
-  <div id="runLedger" class="runledger"><label for="commission">Commission</label><select id="commission" title="Choose a commission; each bench is saved separately"><option value="run">01 · Joinery round</option><option value="ferry">02 · Ferry kiosk</option><option value="lyric">03 · Lyric cinema</option><option value="organ">04 · Street organ</option><option value="knot">05 · Orchard stool</option><option value="loom">06 · Loom frame</option><option value="apothecary">07 · Apothecary cabinet</option><option value="window">08 · Window seat</option></select><span id="ledgerStock"></span></div>
+  <div id="runLedger" class="runledger"><label for="commission">Commission</label><select id="commission" title="Choose a commission; each bench is saved separately"><option value="run">01 · Joinery round</option><option value="ferry">02 · Ferry kiosk</option><option value="lyric">03 · Lyric cinema</option><option value="organ">04 · Street organ</option><option value="knot">05 · Orchard stool</option><option value="loom">06 · Loom frame</option><option value="apothecary">07 · Apothecary cabinet</option><option value="window">08 · Window seat</option><option value="packing">09 · Clockmaker’s case</option></select><span id="ledgerStock"></span></div>
   <div id="schedule" class="schedule" hidden></div>
   <main>
     <aside>
@@ -65,6 +66,7 @@
       <p id="grainLegend" hidden><span aria-hidden="true">↔</span> Grain-marked parts must match width × height.</p>
       <p id="pairLegend" hidden>Split one piece in half to make matching fronts. Two loose scraps don’t count.</p>
       <p id="edgeLegend" hidden><span class="edge-swatch" aria-hidden="true"></span> The rough strip is bark. Keep it along the first measurement on bark pieces. Square edges need no bark.</p>
+      <div id="stopLegend" hidden><div class="stopface"><span>Saw stops</span><b>A <i id="stopA">open</i></b><b>B <i id="stopB">open</i></b></div><p id="stopHelp" aria-live="polite"></p></div>
       <svg id="board" viewBox="50 12 580 364" role="group" aria-label="Cutting mat with selectable boards"></svg>
       <div class="rack" id="rack" hidden><div id="blanks" aria-label="Select a piece of stock"></div></div>
     </section>
@@ -86,7 +88,7 @@
 </dialog>
 <div class="back"><a href="https://github.com/Ryambriel/offcut-play">GitHub</a></div>
 </div>
-<script src="game.js?v=window-seat-1"></script>
-<script src="orderbook.js?v=window-seat-1"></script>
+<script src="game-case-stops-1.js"></script>
+<script src="orderbook-case-stops-1.js"></script>
 </body>
 </html>
