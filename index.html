@@ -3,20 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#223a30">
+<meta name="theme-color" content="#f0e6c6">
 <title>Offcut Orders • Harker Joinery</title>
 <link rel="stylesheet" href="workshop.css">
+<link rel="stylesheet" href="orderbook.css?v=1">
 </head>
-<body>
-<div class="workbench">
+<body class="desk-open">
+<section class="orderbook" id="orderBook" aria-labelledby="coverTitle">
+  <div class="coverpage">
+    <header class="publisher"><span class="shopname"><svg viewBox="0 0 30 22" aria-hidden="true"><path fill="currentColor" d="M1 15 12 3l4 4-11 12z M10 16 20 5l4 4-10 11z M20 17l5-6 4 4-5 6z"/></svg>Harker Joinery</span><span class="location">Cutting room</span></header>
+    <div class="coverbody">
+      <div class="coverhead">
+        <h1 id="coverTitle"><img src="woodtype.svg" width="364" height="168" alt="Offcut Orders"></h1>
+        <p>Cut one board to fill a run of orders. Keep the scraps for the next job.</p>
+      </div>
+      <div class="engraving" aria-hidden="true"><img src="jack-plane.svg" width="560" height="385" alt=""><div class="engraving-rule"></div></div>
+      <nav class="tickets" aria-labelledby="deskLegend">
+        <h2 id="deskLegend">Choose a commission</h2>
+        <button id="deskRun" class="stub" data-bench="run"><span class="stubno" aria-hidden="true">01</span><span class="stubname">Joinery round</span><span class="stubstate">4 jobs</span><span class="turn" aria-hidden="true"></span></button>
+        <button id="deskFerry" class="stub" data-bench="ferry"><span class="stubno" aria-hidden="true">02</span><span class="stubname">Ferry kiosk</span><span class="stubstate">4 jobs</span><span class="turn" aria-hidden="true"></span></button>
+        <button id="deskLyric" class="stub" data-bench="lyric"><span class="stubno" aria-hidden="true">03</span><span class="stubname">Lyric cinema</span><span class="stubstate">5 jobs</span><span class="turn" aria-hidden="true"></span></button>
+      </nav>
+    </div>
+    <footer class="bookfoot"><button id="deskPractice" data-bench="practice">Practice cuts<span id="practiceState">Three short tickets</span></button><span aria-hidden="true" class="bookend"><i></i><i></i><i></i></span></footer>
+  </div>
+</section>
+<div class="workbench" id="workingBench" hidden>
   <header>
-    <div class="brand"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M5 42 25 9l6 11 7-12 18 34H5Z M10 48h43" fill="none" stroke="currentColor" stroke-width="4"/><path d="m18 32 6-8 6 9" fill="none" stroke="currentColor" stroke-width="3"/></svg><div>HARKER<br>JOINERY</div></div>
-    <div class="mast"><span>THE STOCKROOM SERIES</span><h1>Offcut Orders</h1></div>
-    <div class="issue">WORKSHOP<br><b id="folio"></b></div>
+    <button id="backToBook" class="back-to-book" type="button">← Order book</button>
+    <div class="benchBrand" id="benchBrand">Offcut Orders</div>
+    <button id="lookAhead" class="upcoming" aria-expanded="false" aria-controls="schedule">Upcoming jobs</button>
+    <div class="issue">TICKET<br><b id="folio"></b></div>
   </header>
   <nav aria-label="Workshop modes" class="modeselect">
     <div><button id="campaignMode" aria-pressed="true">Stock run</button><button id="classicMode" aria-pressed="false">Practice tickets</button></div>
-    <button id="lookAhead" aria-expanded="false" aria-controls="schedule">Upcoming jobs</button>
   </nav>
   <div id="runLedger" class="runledger"><label for="commission">Commission</label><select id="commission" title="Choose a commission; each bench is saved separately"><option value="run">01 · Joinery round</option><option value="ferry">02 · Ferry kiosk</option><option value="lyric">03 · Lyric cinema</option></select><span id="ledgerStock"></span></div>
   <div id="schedule" class="schedule" hidden></div>
@@ -47,5 +67,6 @@
 <div class="back"><a href="https://github.com/Ryambriel/offcut-play">GitHub</a></div>
 </div>
 <script src="game.js?v=lyric-cinema-1"></script>
+<script src="orderbook.js?v=1"></script>
 </body>
 </html>
