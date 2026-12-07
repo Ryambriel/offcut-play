@@ -26,10 +26,19 @@ const lyricRun = [
   {name:'The lobby letters',desc:'New type for the lobby: a composing stick and a short rack for the spare letters.',parts:[['Letter stop',5,1],['Type rack',3,2]],art:14},
   {name:'The velvet rope',desc:'The brass hooks need a long oak rail. Leave it whole until the velvet rope goes up.',parts:[['Hook rail',7,2]],art:15}
 ];
+// The old barrel organ is coming out for market day. Nine parts from one blank.
+const organRun = [
+  {name:'The crank bearings',desc:'Two worn blocks let the crank knock against its case. The joiner wants a matching pair.',parts:[['Near bearing',2,2],['Far bearing',2,2]],art:16},
+  {name:'The bellows',desc:'The leather still holds air. It needs two wooden cheeks to keep the folds travelling straight.',parts:[['Lower cheek',6,2],['Upper cheek',6,2]],art:17},
+  {name:'The pipe chest',desc:'A narrow ledge holds the rank of pipes. The little cap closes the tuning hatch.',parts:[['Pipe ledge',7,2],['Hatch cap',3,3]],art:18},
+  {name:'The tune card',desc:'The organist keeps the tune list behind a long lip and a short stop.',parts:[['Card lip',6,1],['End stop',3,1]],art:19},
+  {name:'The barrel lid',desc:'The painted barrel goes back in last. One broad lid closes the case for the walk to market.',parts:[['Barrel lid',8,3]],art:20}
+];
 const contracts = {
   run:{name:'Joinery round',w:8,h:6,jobs:stockRun,first:20},
   ferry:{name:'Ferry kiosk',w:9,h:6,jobs:ferryRun,first:30},
-  lyric:{name:'Lyric cinema',w:10,h:7,jobs:lyricRun,first:40,resupply:[7,4]}
+  lyric:{name:'Lyric cinema',w:10,h:7,jobs:lyricRun,first:40,resupply:[7,4]},
+  organ:{name:'Street organ',w:11,h:8,jobs:organRun,first:50,resupply:[8,4]}
 };
 const sketches = [
   'M13 39 89 13l59 17-76 28z M13 39v8l59 19 76-27v-9 M72 58v8 M23 39l65-21 46 12-64 23z M74 48l54-18',
@@ -48,8 +57,12 @@ const sketches = [
   'M31 51l28-32 21 6-27 35z M31 51v5l22 10 28-37v-5 M94 51q-16-7-8-24t24-5q12 7 5 21t-21 8z M100 40q-5-2-2-6t6-1-4 7z M95 24q-6 7-2 9m15 8q-1 6-6 7 M78 55l32-9 11 6-32 9z',
   'M54 18l45-6 17 10-45 8z M54 18v34l17 11 45-10V22 M71 30v33 M78 38q4-10 16-8t10 12l-27 6z M83 51l17-4-2 6-12 3z M39 29l-10-2m9 13-12 4m89-30 7-6',
   'M21 34l64-16 7 4-64 17z M21 34v9l7 5 64-19v-7 M28 39v9 M56 54l56-17 29 9-58 19z M56 54v4l27 11 58-20v-3 M67 54l49-13m-38 18 48-15 M43 17l8-2 4 8-7 2z M88 26l8-2 2 7-8 2z',
-  'M19 36l105-23 12 6-106 26z M19 36v5l11 7 106-25v-4 M30 45v3 M45 41v8q-2 7-6 2m39-19v8q-2 7-6 2m39-18v8q-2 7-6 2 M39 53q17 15 33-9 16 15 33-9'
-
+  'M19 36l105-23 12 6-106 26z M19 36v5l11 7 106-25v-4 M30 45v3 M45 41v8q-2 7-6 2m39-19v8q-2 7-6 2m39-18v8q-2 7-6 2 M39 53q17 15 33-9 16 15 33-9',
+  'M27 35l26-10 18 7-26 11z M27 35v15l18 7 26-10V32 M45 43v14 M52 39q4-8 9-4t-1 8-8-4z M82 41l26-11 17 7-26 12z M82 41v16l17 7 26-12V37 M99 49v15 M107 45q4-7 8-4t0 7-8-3z M47 44l61-23 16 6v8l12 5',
+  'M22 48l64-23 50 14-67 24z M22 48v5l47 17 67-25v-6 M25 43l61-21 47 12-65 24z M28 38l58-20 44 10-63 23z M32 32l55-23 41 13-61 22z M32 32l-4 6m39 6v7m61-29 2 6 M47 28l38-14',
+  'M24 44l63-20 49 14-66 23z M24 44v7l46 16 66-24v-5 M70 61v6 M44 45V29l6-2v18 M56 42V21l6-2v24 M68 38V15l6-2v24 M80 35V10l6-2v24 M100 40l13-4 9 3-14 5z',
+  'M28 41l64-19 25 9-64 21z M28 41v6l25 10 64-21v-5 M53 52v5 M45 39l7-22 51-12-6 21z M58 24l31-8m-33 13 19-5 M48 43l43-13 M89 54l23-7 12 4-23 8z',
+  'M21 34l60-19 53 18-61 22z M21 34v14l52 18 61-24v-9 M73 55v11 M31 34l50-15 41 14-50 18z M43 32l32-9 M111 40l6-2v5l-6 2z M65 56l-6-2v6l6 2z'
 ];
 
 const el=id=>document.getElementById(id), svg=el('board');
@@ -117,7 +130,7 @@ function fileParts() {
 function note(delivered=[]) {
   if(complete()) {
     if(!isRun()) return 'All parts filed in '+st.cuts+' cuts.';
-    if(st.j===lineup().length-1) return (mode==='lyric'?'House lights on. Five tickets filed. ':mode==='ferry'?'Ferry kiosk fitted. ':'Four jobs filed. ')+(st.bought===0?'One plank, '+st.total+' cuts.':'Try again with fewer extra planks.');
+    if(st.j===lineup().length-1) return (mode==='organ'?'The crank turns. Market day can begin. ':mode==='lyric'?'House lights on. Five tickets filed. ':mode==='ferry'?'Ferry kiosk fitted. ':'Four jobs filed. ')+(st.bought===0?'One plank, '+st.total+' cuts.':'Try again with fewer extra planks.');
     const remaining=allParts().filter(p=>!p.used).length;
     return 'Ticket filed. '+remaining+(remaining===1?' offcut goes':' offcuts go')+' to the next job.';
   }
@@ -138,7 +151,7 @@ function begin(j=0, carry=[]) {
     st.selected=stock().pieces[0].id;
   }
   const delivered=fileParts();
-  st.message=(isRun()&&!j?(mode==='lyric'?'Opening night: five tickets, one plank. No wood to spare.':mode==='ferry'?'New commission: four tickets for the ferry landing, one plank.':'One plank, four jobs. Check what’s coming before you cut.'):note(delivered));
+  st.message=(isRun()&&!j?(mode==='organ'?'Market day: rebuild a street organ from one 11 × 8 plank.':mode==='lyric'?'Opening night: five tickets, one plank. No wood to spare.':mode==='ferry'?'New commission: four tickets for the ferry landing, one plank.':'One plank, four jobs. Check what’s coming before you cut.'):note(delivered));
   log=[];
   jobStart=snap();
   draw();
@@ -234,7 +247,7 @@ function changeAxis() {
   draw();
 }
 // Catalog par is proven by the developer-only guillotine solver; never suggest a cut.
-const catalogPar={run:5,ferry:6,lyric:7,practice:[2,2,3]};
+const catalogPar={run:5,ferry:6,lyric:7,organ:8,practice:[2,2,3]};
 function displayReceipt(end, final) {
   const show=end&&(!isRun()||final);
   const receipt=el('cutReceipt');
