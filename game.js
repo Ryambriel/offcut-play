@@ -47,13 +47,21 @@ const loomRun = [
   {name:'The treadle',desc:'Two fittings for the pedal that lifts the threads.',parts:[['Treadle base',5,2],['Pedal stop',2,1,true]],art:23},
   {name:'The loom bed',desc:'A broad bed to square up the old frame.',parts:[['Loom bed',4,3,true]],art:24}
 ];
+// Apothecary: two drawer fronts must be the untouched halves of a single cut.
+// Pair provenance follows the actual scraps through the rack, not their rack positions.
+const apothecaryRun = [
+  {name:'The medicine drawers',desc:'The chemist wants the grain to run from one drawer front into its neighbour.',parts:[['Drawer fronts',4,2,false,true]],art:25},
+  {name:'The bottle cupboard',desc:'A back for the cabinet and a short shelf for the amber bottles.',parts:[['Cabinet back',4,4],['Bottle shelf',3,2]],art:26},
+  {name:'The label drawers',desc:'Two shallow drawers hold the labels, one for tinctures and one for powders.',parts:[['Label fronts',3,1,false,true]],art:27}
+];
 const contracts = {
   run:{name:'Joinery round',w:8,h:6,jobs:stockRun,first:20},
   ferry:{name:'Ferry kiosk',w:9,h:6,jobs:ferryRun,first:30},
   lyric:{name:'Lyric cinema',w:10,h:7,jobs:lyricRun,first:40},
   organ:{name:'Street organ',w:11,h:8,jobs:organRun,first:50},
   knot:{name:'Orchard stool',w:6,h:4,jobs:orchardRun,first:60,knot:[1,1]},
-  loom:{name:'Loom frame',w:8,h:6,jobs:loomRun,first:70}
+  loom:{name:'Loom frame',w:8,h:6,jobs:loomRun,first:70},
+  apothecary:{name:'Apothecary cabinet',w:8,h:6,jobs:apothecaryRun,first:80}
 };
 const sketches = [
   'M13 39 89 13l59 17-76 28z M13 39v8l59 19 76-27v-9 M72 58v8 M23 39l65-21 46 12-64 23z M74 48l54-18',
@@ -82,6 +90,10 @@ const sketches = [
   'M21 31l94-19 27 15-94 22z M21 31v17l27 16 94-23V27 M48 49v15 M34 33l80-17 17 9-82 19z M56 34q-7-5 8-11t23 6q-8 6-19 6zm30-7q8-13 25-11 4 1 0 6t-25 9',
   'M30 52l60-25 49 9-61 26z M30 52v6l48 10 61-26v-6 M78 62v6 M47 50l71-38 8 3-69 39z M63 53l22-13 10 2-24 13zm15-24 44-15 M111 45l12-5 11 4-13 5z',
   'M19 40l86-28 45 15-89 28z M19 40v9l42 16 89-27V27 M61 55v10 M29 39l75-25 32 12-76 25z M45 41l65-22 M50 45l66-22 M56 47l66-21 M66 56l76-25'
+,
+  'M20 25l76-15 43 16-78 18z M20 25v27l41 16 78-19V26 M61 44v24 M25 31l14 6v16l-14-6z M42 38l15 6v16l-15-6z M28 39l6 2m12 5 6 2 M70 48l54-13m-54 21 54-13',
+  'M25 20l65-11 39 13-65 14z M25 20v31l39 15 65-15V22 M64 36v30 M32 29l24 8v19l-24-9z M72 41l47-10v14l-47 11z M76 41v-8l3-5v-5l6-1v6l3 3v8 M95 36v-8l3-4v-5l6-1v5l3 3v8',
+  'M19 30l41-8 26 9-42 11z M19 30v13l25 10 42-11V31 M44 42v11 M25 33l11 4v6l-11-4z M73 42l42-10 26 10-43 11z M73 42v13l25 10 43-12V42 M98 53v12 M79 45l11 4v6l-11-4z'
 ];
 
 const el=id=>document.getElementById(id), svg=el('board');
@@ -112,7 +124,7 @@ const complete=()=>st.idx===current().parts.length;
 const fit=(p,w,h,grain=false)=>p.w===w&&p.h===h || !grain&&p.w===h&&p.h===w;
 const canCut=(p,w,h,grain=false)=>p.w>=w&&p.h>=h || !grain&&p.w>=h&&p.h>=w;
 const size=(w,h)=>w+' × '+h;
-const markedSize=(w,h,grain)=>size(w,h)+(grain?' <span class="grain-mark" role="img" aria-label="grain required">↔</span>':'');
+const markedSize=(w,h,grain,pair)=> (pair?'2 × ('+size(w,h)+')':size(w,h))+(grain?' <span class="grain-mark" role="img" aria-label="grain required">↔</span>':'');
 const span=()=>{const p=activePart();return !p?0:st.axis==='V'?p.w:p.h};
 const snap=()=>JSON.stringify(st);
 const avail=b=>b.pieces.filter(p=>!p.used);
@@ -121,9 +133,9 @@ const axisName=()=>st.axis==='V'?'Vertical cut':'Horizontal cut';
 const historyPush=()=>log.push(snap());
 const hide=(id,on)=>{el(id).hidden=on};
 
-function addBlank(w,h,fresh=false,knot) {
+function addBlank(w,h,fresh=false,knot,pairCut) {
   const id=st.nextStock++;
-  st.stock.push({id,w,h,fresh,pieces:[{id:st.nextPiece++,x:0,y:0,w,h,used:false,...(knot?{knot:[...knot]}:{})}]});
+  st.stock.push({id,w,h,fresh,pieces:[{id:st.nextPiece++,x:0,y:0,w,h,used:false,...(knot?{knot:[...knot]}:{}),...(pairCut?{pairCut}:{})}]});
   st.active=id;
   st.selected=stock().pieces[0].id;
 }
@@ -136,7 +148,15 @@ function normalize() {
 function fileParts() {
   const delivered=[];
   while(!complete()) {
-    const [label,w,h,grain]=current().parts[st.idx];
+    const [label,w,h,grain,pair]=current().parts[st.idx];
+    if(pair){
+      const fronts=allParts().filter(p=>!p.used&&p.pairCut&&fit(p,w,h));
+      const a=fronts.find(p=>fronts.some(q=>q!==p&&q.pairCut===p.pairCut));
+      if(!a)break;
+      const b=fronts.find(q=>q!==a&&q.pairCut===a.pairCut);
+      for(const q of [a,b]){q.used=true;q.label=label;}
+      delivered.push(label+' (pair)');st.idx++;continue;
+    }
     const match=allParts().find(p=>!p.used&&!p.knot&&fit(p,w,h,grain));
     if(!match) break;
     match.used=true;
@@ -231,6 +251,20 @@ function knotPackable(remaining,orders) {
   }
   return search(remaining,0);
 }
+// A fresh matched pair must fit inside one double-width or double-height
+// blank. A pair already separated by an earlier bisection instead uses two
+// still-intact sibling scraps. Search both possibilities, not a greedy reserve.
+// No commission singles have the same dimensions as a requested pair member.
+function pairPackable(stock,orders) {
+  const k=orders.findIndex(o=>o[4]);
+  if(k<0)return packable(stock.map(p=>[p.w,p.h]),orders.map(o=>[o[1],o[2]]));
+  const [,w,h]=orders[k],rest=orders.filter((_,i)=>i!==k);
+  for(let i=0;i<stock.length;i++){
+    const p=stock[i];if(!p.pairCut||!fit(p,w,h))continue;
+    for(let j=i+1;j<stock.length;j++)if(stock[j].pairCut===p.pairCut&&fit(stock[j],w,h)&&pairPackable(stock.filter((_,at)=>at!==i&&at!==j),rest))return true;
+  }
+  return pairPackable(stock,[...rest,['blank',w*2,h]]) || pairPackable(stock,[...rest,['blank',w,h*2]]);
+}
 let failureKey='', failureText='';
 function runFailure() {
   if(!isRun()||(complete()&&st.j===lineup().length-1))return '';
@@ -238,11 +272,14 @@ function runFailure() {
   const target=[...current().parts.slice(st.idx),...lineup().slice(st.j+1).flatMap(j=>j.parts)].map(([,w,h,grain])=>grain?[w,h,grain]:[w,h]);
   const marked=mode==='knot';
   const wood=allParts().filter(p=>!p.used).map(({w,h,knot})=>marked?[w,h,...(knot||[-1,-1])]:[w,h]);
-  const key=JSON.stringify([mode,target,wood]);
+  const paired=mode==='apothecary', openStock=paired?allParts().filter(p=>!p.used):null;
+  const remaining=paired?[...current().parts.slice(st.idx),...lineup().slice(st.j+1).flatMap(j=>j.parts)]:null;
+  const key=JSON.stringify(paired?[mode,remaining,openStock.map(p=>[p.w,p.h,p.pairCut||0])]:[mode,target,wood]);
   if(key===failureKey)return failureText;
   failureKey=key;
   const goal=current().parts[st.idx];
-  failureText=(marked?knotPackable(wood,target):packable(wood,target))?''
+  failureText=(paired?pairPackable(openStock,remaining):marked?knotPackable(wood,target):packable(wood,target))?''
+    :paired&&packable(wood,remaining.flatMap(([,w,h,,pair])=>pair?[[w,h],[w,h]]:[[w,h]]))?'The sizes still fit, but the fronts can no longer come from one cut.'
     :marked?'The remaining wood can’t make every piece clear of the knot.'
     :mode==='loom'&&packable(wood,target.map(([w,h])=>[w,h]))?'The wood left can’t make every marked piece with the grain.'
     :goal&&!wood.some(([w,h])=>canCut({w,h},goal[1],goal[2]))?'No piece left is big enough for '+size(goal[1],goal[2])+'.'
@@ -252,7 +289,7 @@ function runFailure() {
 function note(delivered=[]) {
   if(complete()) {
     if(!isRun()) return 'All parts filed in '+st.cuts+' cuts.';
-    if(st.j===lineup().length-1) return (mode==='loom'?'The loom is square again. ':mode==='knot'?'The orchard stool is ready. ':mode==='organ'?'The crank turns. Market day can begin. ':mode==='lyric'?'House lights on. Five tickets filed. ':mode==='ferry'?'Ferry kiosk fitted. ':'Four jobs filed. ')+(st.bought===0?'One plank, '+st.total+' cuts.':'Try again with fewer extra planks.');
+    if(st.j===lineup().length-1) return (mode==='apothecary'?'Both sets of drawer fronts are fitted. ':mode==='loom'?'The loom is square again. ':mode==='knot'?'The orchard stool is ready. ':mode==='organ'?'The crank turns. Market day can begin. ':mode==='lyric'?'House lights on. Five tickets filed. ':mode==='ferry'?'Ferry kiosk fitted. ':'Four jobs filed. ')+(st.bought===0?'One plank, '+st.total+' cuts.':'Try again with fewer extra planks.');
     const remaining=allParts().filter(p=>!p.used).length;
     return remaining ? remaining+(remaining===1?' leftover piece goes':' leftover pieces go')+' with you to the next job.' : 'No wood left for the next job.';
   }
@@ -266,7 +303,7 @@ function begin(j=0, carry=[]) {
   if(!isRun()||!j)filed=[];
   const ledger = j&&isRun()?{bought:st.bought,total:st.total}:{bought:0,total:0};
   st={j,stock:[],idx:0,nextStock:1,nextPiece:1,active:1,selected:1,axis:'V',mark:1,cuts:0, ...ledger, message:''};
-  if(isRun()&&j) carry.forEach(p=>addBlank(p.w,p.h,false,p.knot));
+  if(isRun()&&j) carry.forEach(p=>addBlank(p.w,p.h,false,p.knot,p.pairCut));
   else addBlank(isRun()?contracts[mode].w:current().w,isRun()?contracts[mode].h:current().h,true,isRun()?contracts[mode].knot:null);
   if(st.stock.length) {
     st.active=st.stock.slice().sort((a,b)=>b.w*b.h-a.w*a.h)[0].id;
@@ -298,6 +335,10 @@ function saw() {
   const a={...p,id:st.nextPiece++}, b={...p,id:st.nextPiece++};
   if(st.axis==='V'){a.w=m;b.x+=m;b.w-=m}
   else {a.h=m;b.y+=m;b.h-=m}
+  if(mode==='apothecary'){
+    delete a.pairCut;delete b.pairCut;
+    if(a.w===b.w&&a.h===b.h&&apothecaryRun.some(j=>j.parts.some(([,w,h,,pair])=>pair&&fit(a,w,h))))a.pairCut=b.pairCut=st.total+1;
+  }
   if(p.knot){
     const [x,y]=p.knot,vert=st.axis==='V',second=(vert?x:y)>=m;
     delete a.knot;delete b.knot;
@@ -310,8 +351,10 @@ function saw() {
   const delivered=fileParts();
   st.message=note(delivered);
   if(!delivered.length&&!complete()){
-    const [,w,h,grain]=current().parts[st.idx];
-    if(grain&&w!==h&&[a,b].some(q=>q.w===h&&q.h===w)){
+    const [,w,h,grain,pair]=current().parts[st.idx];
+    if(pair&&[a,b].some(q=>fit(q,w,h))){
+      st.message="Right size, but not a pair. Both fronts must come from the same cut.";
+    } else if(grain&&w!==h&&[a,b].some(q=>q.w===h&&q.h===w)){
       st.message='That piece runs across the grain. Parts marked ↔ can’t turn.';
     }
   }
@@ -369,7 +412,7 @@ function changeAxis() {
   draw();
 }
 // Catalog par is proven by the developer-only guillotine solver; never suggest a cut.
-const catalogPar={run:5,ferry:6,lyric:7,organ:8,knot:3,loom:6,practice:[2,2,3]};
+const catalogPar={run:5,ferry:6,lyric:7,organ:8,knot:3,loom:6,apothecary:6,practice:[2,2,3]};
 function displayReceipt(end, final) {
   const show=end&&(!isRun()||final);
   const receipt=el('cutReceipt');
@@ -397,24 +440,25 @@ function displayTicket() {
   el('desc').textContent=J.desc;
   hide('knotLegend',mode!=='knot');
   hide('grainLegend',mode!=='loom');
+  hide('pairLegend',mode!=='apothecary');
   const target=J.parts[st.idx];
   const goal=el('goal');
   goal.classList.toggle('done',won&&!failure);
   goal.classList.toggle('failed',!!failure);
   const goalText=failure?'Run ended':won?'✓ Job complete':
-    (mode==='loom'?'Cut ':J.parts.length>1?'Next piece: ':'Make one ')+markedSize(target[1],target[2],target[3])+
-    (J.parts.length>1?' ('+(st.idx+1)+' of '+J.parts.length+')':mode==='loom'?'':' piece');
+    (target[4]?'Make a pair: ':mode==='loom'?'Cut ':J.parts.length>1?'Next piece: ':'Make one ')+(target[4]?size(target[1],target[2])+' each':markedSize(target[1],target[2],target[3]))+
+    (J.parts.length>1?' ('+(st.idx+1)+' of '+J.parts.length+')':(mode==='loom'||target[4])?'':' piece');
   if(goal.innerHTML!==goalText)goal.innerHTML=goalText;
   hide('orders',J.parts.length===1);
-  el('orders').innerHTML=J.parts.map(([name,w,h,grain],i)=>'<li class="'+(i<st.idx?'done':'')+'"><span>'+(i<st.idx?'✓ ':i===st.idx?'› ':'· ')+name+'</span><b>'+markedSize(w,h,grain)+'</b></li>').join('');
+  el('orders').innerHTML=J.parts.map(([name,w,h,grain,pair],i)=>'<li class="'+(i<st.idx?'done':'')+'"><span>'+(i<st.idx?'✓ ':i===st.idx?'› ':'· ')+name+'</span><b>'+markedSize(w,h,grain,pair)+'</b></li>').join('');
   el('pencil').textContent=isRun()?'Use what you have. Unfiled pieces go back on the rack after each ticket.':'Set the pieces aside in order. Exact sizes file automatically.';
   el('draft').innerHTML='<g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="'+sketches[J.art]+'"/></g><path d="M8 60l7 1m-4-5-1 10m144-49 7-2m-4-3 1 9" fill="none" stroke="#ae6950" stroke-width="1"/>';
   const canFit=target&&allParts().some(p=>!p.used&&canCut(p,target[1],target[2],target[3]));
   el('note').classList.toggle('short-stock',!!failure||!end&&!canFit);
   el('note').textContent=failure|| (end?note():!canFit?note():
     !st.cuts&&!st.bought&&st.j===0&&isRun()?
-      (mode==='knot'?'Three jobs for one stool, all from this board.':mode==='loom'?'One plank, four jobs. Check what the later tickets need.':'Leftovers go to the next job. Try to finish on one board.'):
-      (st.message.includes(' filed.')||st.message.startsWith('Reopened ')||st.message.startsWith('That piece runs across'))?st.message:note());
+      (mode==='apothecary'?'Three jobs, one board. Check which later tickets need a pair.':mode==='knot'?'Three jobs for one stool, all from this board.':mode==='loom'?'One plank, four jobs. Check what the later tickets need.':'Leftovers go to the next job. Try to finish on one board.'):
+      (st.message.includes(' filed.')||st.message.startsWith('Reopened ')||st.message.startsWith('That piece runs across')||st.message.startsWith('Right size, but'))?st.message:note());
   el('axis').textContent=axisName();
   el('axis').setAttribute('aria-label','Turn saw. Current direction: '+axisName());
   const p=activePart();
@@ -449,8 +493,8 @@ function displayMode() {
   el('lookAhead').setAttribute('aria-expanded',String(isRun()&&schedule));
   if(schedule&&isRun()) {
     const future=lineup().slice(st.j+1);
-    el('schedule').innerHTML=('<strong>One board. Fewer cuts is better.</strong> '+(mode==='loom'?'Only unmarked pieces can turn.':'Exact pieces file in ticket order; rotated sizes count.'))+(best&&!best.bought?' <span>Best: '+best.total+' cuts.</span>':'')+
-      (future.length?'<ul>'+future.map(J=>'<li>'+J.name+': '+J.parts.map(([,w,h,grain])=>markedSize(w,h,grain)).join(' · ')+'</li>').join('')+'</ul>':'<p>This is the last ticket. The tally below is your run score.</p>');
+    el('schedule').innerHTML=('<strong>One board. Fewer cuts is better.</strong> '+(mode==='apothecary'?'Each requested pair must be the two halves of one cut.':mode==='loom'?'Only unmarked pieces can turn.':'Exact pieces file in ticket order; rotated sizes count.'))+(best&&!best.bought?' <span>Best: '+best.total+' cuts.</span>':'')+
+      (future.length?'<ul>'+future.map(J=>'<li>'+J.name+': '+J.parts.map(([,w,h,grain,pair])=>markedSize(w,h,grain,pair)).join(' · ')+'</li>').join('')+'</ul>':'<p>This is the last ticket. The tally below is your run score.</p>');
   }
   hide('rack',!isRun());
   const buttons=st.stock.filter(b=>avail(b).length||b.id===st.active).map(b=>'<button data-blank="'+b.id+'" aria-pressed="'+(b.id===st.active)+'" aria-label="Stock '+b.id+', '+size(b.w,b.h)+' inches'+(b.pieces.some(p=>p.knot)?', contains knot':'')+'">'+size(b.w,b.h)+(b.pieces.some(p=>p.knot)?' · knot':'')+'</button>').join('');
@@ -480,7 +524,7 @@ function displayBoard() {
   for(const p of B.pieces) {
     const x=ox+p.x*unit+2,y=oy+p.y*unit+2,w=p.w*unit-4,h=p.h*unit-4,sel=!p.used&&p.id===st.selected;
     const clickable=!p.used&&!end;
-    o+='<g class="'+(clickable?'stockPiece':'filed')+'" data-id="'+p.id+'" '+(clickable?'role="button" tabindex="0" aria-pressed="'+sel+'" aria-label="Select '+p.w+' by '+p.h+' inch wood'+(p.knot?', knot in column '+(p.knot[0]+1)+', row '+(p.knot[1]+1):'')+'"':'')+'>';
+    o+='<g class="'+(clickable?'stockPiece':'filed')+'" data-id="'+p.id+'" '+(clickable?'role="button" tabindex="0" aria-pressed="'+sel+'" aria-label="Select '+p.w+' by '+p.h+' inch wood'+(mode==='apothecary'&&p.pairCut&&allParts().some(q=>q!==p&&!q.used&&q.pairCut===p.pairCut)?', matched set from cut '+p.pairCut:'')+(p.knot?', knot in column '+(p.knot[0]+1)+', row '+(p.knot[1]+1):'')+'"':'')+'>';
     o+='<defs><clipPath id="p'+p.id+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/></clipPath></defs><rect class="edge" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="1" fill="'+(p.used?'#d6dcd2':sel?'#f5cb87':'#e4b574')+'" stroke="'+(sel?'#233f64':'#6e6758')+'" stroke-width="'+(sel?3:1)+'"/><g clip-path="url(#p'+p.id+')" fill="none">';
     for(let i=0;i<4;i++){
       const yy=oy+(i+.48)*B.h*unit/4, a=9+noise(i+11)*13;
@@ -495,6 +539,10 @@ function displayBoard() {
     if(mode==='loom'&&!p.used){
       const gx=x+10,gy=y+h-13;
       o+='<path aria-hidden="true" data-grain="true" d="M'+gx+' '+gy+'h24m-20-4-4 4 4 4m16-8 4 4-4 4" fill="none" stroke="#743d26" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    }
+    if(mode==='apothecary'&&!p.used&&p.pairCut&&allParts().some(q=>q!==p&&!q.used&&q.pairCut===p.pairCut)){
+      const u=Math.min(unit,42),tx=x+w-5,ty=y+h-5;
+      o+='<g aria-hidden="true" data-matched="true" fill="none" stroke="#703f27" stroke-width="2"><path d="M'+(tx-u*.42)+' '+ty+'l'+(u*.18)+' '+(-u*.28)+' '+(u*.18)+' '+(u*.28)+' M'+(tx-u*.27)+' '+(ty-1)+'l'+(u*.15)+' '+(-u*.22)+'"/></g>';
     }
     if(p.used)o+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="url(#hatch)"/>';
     o+='</g><text x="'+(x+7)+'" y="'+(y+19)+'" fill="'+(p.used?'#2d473a':'#583b26')+'" font-family="monospace" font-weight="bold" font-size="14">'+(p.used?'✓ ':'')+p.w+'×'+p.h+'</text>';

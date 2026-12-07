@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const book=document.querySelector('#orderBook'), bench=document.querySelector('#workingBench'), back=document.querySelector('#backToBook');
-const stockTitles={run:'Joinery round',ferry:'Ferry kiosk',lyric:'Lyric cinema',organ:'Street organ',knot:'Orchard stool',loom:'Loom frame',practice:'Practice cuts'};
+const stockTitles={run:'Joinery round',ferry:'Ferry kiosk',lyric:'Lyric cinema',organ:'Street organ',knot:'Orchard stool',loom:'Loom frame',apothecary:'Apothecary cabinet',practice:'Practice cuts'};
 const deskButtons=Array.from(book.querySelectorAll('[data-bench]'));
 let lastDesk=null;
 function stamp(){
@@ -15,6 +15,7 @@ function stamp(){
   document.querySelector('#deskKnot').hidden=!hasWork;
   // The new material arrives once you've filed a marked board.
   document.querySelector('#deskLoom').hidden=!(bests.knot||mode==='loom'||Object.hasOwn(sessionByMode,'loom'));
+  document.querySelector('#deskApothecary').hidden=!(bests.loom||mode==='apothecary'||Object.hasOwn(sessionByMode,'apothecary'));
   for(const b of deskButtons) {
     const id=b.dataset.bench, jobs=id==='practice'?practice:contracts[id].jobs;
     const record=id===mode?benchSnapshot():sessionByMode[id];
