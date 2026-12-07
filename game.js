@@ -1,0 +1,401 @@
+'use strict';
+
+const practice = [
+  {name:'The pencil tray', desc:'A stop block and a broad back cut from one board.', w:6,h:4, parts:[['Stop block',2,2],['Tray back',4,4]], art:0},
+  {name:'The pigeonhole', desc:'Three fittings. Not an inch of spare stock.', w:7,h:5, parts:[['Foot',3,2],['Side panel',4,5],['End cap',3,3]], art:1},
+  {name:'The letter desk', desc:'Four pieces for a sorting desk. Set the small divider aside first.', w:8,h:6, parts:[['Divider',3,2],['Desk back',5,4],['Long shelf',5,2],['End panel',3,4]], art:2}
+];
+const stockRun = [
+  {name:'The sample block', desc:'A small order from a single 8 × 6 plank.', parts:[['Sample block',2,2]], art:3},
+  {name:'The breadboard', desc:'A wide face for the morning bake.', parts:[['Breadboard face',5,4]], art:4},
+  {name:'The wall rack', desc:'Two rails. See what your earlier cuts left behind.', parts:[['Long rail',4,2],['Short rail',3,2]], art:5},
+  {name:'The door stop', desc:'Finish with one narrow strip and a square foot.', parts:[['Trim strip',6,1],['Square foot',2,2]], art:6}
+];
+// Each commission has its own shelf, tally and unfinished bench.
+const ferryRun = [
+  {name:'The ticket hatch', desc:'Fit the shutter to the landing’s ticket window.', parts:[['Hatch shutter',4,3]], art:7},
+  {name:'The fare boards', desc:'Two signs for the walkway: fares by the rail, sailings over the door.', parts:[['Fare sign',3,3],['Sailing board',5,3]], art:8},
+  {name:'The stamp shelf', desc:'Make room for the ink pad and the brass date stamp.', parts:[['Shelf',3,2],['Stamp stand',2,2]], art:9},
+  {name:'The last sailing', desc:'One slim name strip for the cabin door before the ferry goes.', parts:[['Name strip',3,1]], art:10}
+];
+// A boarded-up picture house is reopening. Every inch of this plank has a job.
+const lyricRun = [
+  {name:'The box office',desc:'A lip for the change tray and a counter flap. The queue starts at six.',parts:[['Tray lip',3,1],['Counter flap',4,3]],art:11},
+  {name:'The film cans',desc:'The projectionist wants a reel stand with a low foot so the cans won’t roll.',parts:[['Reel stand',3,2],['Stand foot',2,2]],art:12},
+  {name:'The usher’s lamp',desc:'A broad back for the little aisle light by the velvet curtain.',parts:[['Lamp back',5,4]],art:13},
+  {name:'The lobby letters',desc:'New type for the lobby: a composing stick and a short rack for the spare letters.',parts:[['Letter stop',5,1],['Type rack',3,2]],art:14},
+  {name:'The velvet rope',desc:'The brass hooks need a long oak rail. Leave it whole until the velvet rope goes up.',parts:[['Hook rail',7,2]],art:15}
+];
+const contracts = {
+  run:{name:'Joinery round',w:8,h:6,jobs:stockRun,first:20},
+  ferry:{name:'Ferry kiosk',w:9,h:6,jobs:ferryRun,first:30},
+  lyric:{name:'Lyric cinema',w:10,h:7,jobs:lyricRun,first:40,resupply:[7,4]}
+};
+const sketches = [
+  'M13 39 89 13l59 17-76 28z M13 39v8l59 19 76-27v-9 M72 58v8 M23 39l65-21 46 12-64 23z M74 48l54-18',
+  'M33 19l62-11 46 14-62 14z M33 19v31l46 15 62-17V22 M79 36v29 M38 24l35 12v22L38 46z M86 38l22-5v16l-22 6z M114 31l22-5v16l-22 6z',
+  'M18 43l69-28 61 16-73 30z M18 43v8l57 16 73-29v-7 M75 61v6 M37 45V29l48-18 10 3v13 M59 51V35l49-18 10 3v11 M82 53V39l48-18 9 3v9',
+  'M42 34 83 14l44 16-42 21z M42 34v8l43 20 42-21V30 M85 51v11 M52 36l37-17 M59 41l36-17 M89 47l29-14',
+  'M21 38q-2-3 4-6l64-20q6-2 11 0l44 16q8 3 2 8l-67 24q-8 3-14 0Z M21 38v5l44 19q6 3 14 0l67-24 3-5 M114 20q5-2 8 0t-3 3-7-2z M37 39l68-23 M52 48l69-26',
+  'M17 38 125 11l18 8L36 48z M17 38v6l19 10 107-28v-7 M36 48v6 M30 55l84-23 18 9-83 24z M49 65v5l83-23v-6',
+  'M25 44 118 13l13 6L39 51z M25 44v5l14 7 92-30v-7 M39 51v5 M97 46l18-8 18 7-18 8z M97 46v7l18 8 18-8v-8 M115 53v8'
+,
+  'M26 54 36 18l68-6 29 17-4 29-79 6z M36 18l22 12 75-1 M50 64l8-34 M65 37l51-2-2 16-51 3z M64 55l-5 5 57-4 4-5 M82 35l-2 17 M97 34l-1 16',
+  'M16 31l42-11 12 6-41 13z M29 39v22l42-12V26 M36 43l29-8 M36 49l16-5 M83 20l40-11 16 7-40 11z M99 27v25l40-13V16 M105 31l26-8 M105 37l11-3m6-2 9-3',
+  'M19 42l62-21 58 13-62 23z M19 42v5l58 16 62-22v-7 M77 57v6 M36 43l20-6 19 4-20 7z M86 35l10-4 11 3-11 4z M94 32v-7q-5-6 1-10q7-4 10 2q2 4-4 9v6',
+  'M18 43l99-29 21 7-100 33z M18 43v5l20 12 100-34v-5 M38 54v6 M43 43l7-2m11-4 12-4m10-3 16-5 M109 22l6-2',
+  'M22 49V16l50-6 28 10v26l-50 10z M22 16l28 10 50-6 M50 26v30 M55 31l38-5v13l-38 6z M54 48l42-7 9 4-44 8z M117 42l21-6 11 5-21 7z M117 42v6l11 6 21-8v-5',
+  'M31 51l28-32 21 6-27 35z M31 51v5l22 10 28-37v-5 M94 51q-16-7-8-24t24-5q12 7 5 21t-21 8z M100 40q-5-2-2-6t6-1-4 7z M95 24q-6 7-2 9m15 8q-1 6-6 7 M78 55l32-9 11 6-32 9z',
+  'M54 18l45-6 17 10-45 8z M54 18v34l17 11 45-10V22 M71 30v33 M78 38q4-10 16-8t10 12l-27 6z M83 51l17-4-2 6-12 3z M39 29l-10-2m9 13-12 4m89-30 7-6',
+  'M21 34l64-16 7 4-64 17z M21 34v9l7 5 64-19v-7 M28 39v9 M56 54l56-17 29 9-58 19z M56 54v4l27 11 58-20v-3 M67 54l49-13m-38 18 48-15 M43 17l8-2 4 8-7 2z M88 26l8-2 2 7-8 2z',
+  'M19 36l105-23 12 6-106 26z M19 36v5l11 7 106-25v-4 M30 45v3 M45 41v8q-2 7-6 2m39-19v8q-2 7-6 2m39-18v8q-2 7-6 2 M39 53q17 15 33-9 16 15 33-9'
+
+];
+
+const el=id=>document.getElementById(id), svg=el('board');
+const sessionByMode={};
+const saveKey='offcut-orders:workbench-v1';
+let mode='run', lastContract='run', st, jobStart, log=[], filed=[], schedule=false, bests={};
+const isRun=()=>Object.hasOwn(contracts,mode);
+const benchSnapshot=()=>({state:snap(),jobStart,log,schedule,filed});
+function restoreBench(bench) {
+  ({jobStart,log,schedule}=bench);
+  // Earlier editions saved only the current ticket; never fabricate an old cut.
+  filed=Array.isArray(bench.filed)?bench.filed:[];
+  st=JSON.parse(bench.state);
+}
+function saveBench() {
+  if(isRun()&&complete()&&st.j===lineup().length-1) {
+    const best=bests[mode];
+    if(!best||st.bought<best.bought||st.bought===best.bought&&st.total<best.total) bests[mode]={bought:st.bought,total:st.total};
+  }
+  sessionByMode[mode]=benchSnapshot();
+  try {localStorage.setItem(saveKey,JSON.stringify({mode,lastContract,best:bests.run||null,bests,sessionByMode}));} catch {}
+}
+const lineup=()=>isRun()?contracts[mode].jobs:practice;
+const current=()=>lineup()[st.j];
+const stock=()=>st.stock.find(b=>b.id===st.active);
+const activePart=()=>stock()?.pieces.find(p=>p.id===st.selected&&!p.used);
+const complete=()=>st.idx===current().parts.length;
+const fit=(p,w,h)=>p.w===w&&p.h===h || p.w===h&&p.h===w;
+const canCut=(p,w,h)=>p.w>=w&&p.h>=h || p.w>=h&&p.h>=w;
+const size=(w,h)=>w+' × '+h;
+const span=()=>{const p=activePart();return !p?0:st.axis==='V'?p.w:p.h};
+const snap=()=>JSON.stringify(st);
+const avail=b=>b.pieces.filter(p=>!p.used);
+const allParts=()=>st.stock.flatMap(b=>b.pieces);
+const axisName=()=>st.axis==='V'?'Rip cut':'Crosscut';
+const historyPush=()=>log.push(snap());
+const hide=(id,on)=>{el(id).hidden=on};
+
+function addBlank(w,h,fresh=false) {
+  const id=st.nextStock++;
+  st.stock.push({id,w,h,fresh,pieces:[{id:st.nextPiece++,x:0,y:0,w,h,used:false}]});
+  st.active=id;
+  st.selected=stock().pieces[0].id;
+}
+function normalize() {
+  if(!activePart()) st.selected=stock()?.pieces.find(p=>!p.used)?.id;
+  const p=activePart();
+  if(p&&span()<2&&(st.axis==='V'?p.h:p.w)>1) st.axis=st.axis==='V'?'H':'V';
+  st.mark=Math.max(1,Math.min(st.mark,span()-1));
+}
+function fileParts() {
+  const delivered=[];
+  while(!complete()) {
+    const [label,w,h]=current().parts[st.idx];
+    const match=allParts().find(p=>!p.used&&fit(p,w,h));
+    if(!match) break;
+    match.used=true;
+    match.label=label;
+    delivered.push(label);
+    st.idx++;
+  }
+  normalize();
+  return delivered;
+}
+function note(delivered=[]) {
+  if(complete()) {
+    if(!isRun()) return 'All parts filed in '+st.cuts+' cuts.';
+    if(st.j===lineup().length-1) return (mode==='lyric'?'House lights on. Five tickets filed. ':mode==='ferry'?'Ferry kiosk fitted. ':'Four jobs filed. ')+(st.bought===0?'One plank, '+st.total+' cuts.':'Try again with fewer extra planks.');
+    const remaining=allParts().filter(p=>!p.used).length;
+    return 'Ticket filed. '+remaining+(remaining===1?' offcut goes':' offcuts go')+' to the next job.';
+  }
+  const [label,w,h]=current().parts[st.idx];
+  if(!allParts().some(p=>!p.used&&canCut(p,w,h))) return label+' won’t fit in this stock. Undo'+(isRun()?' or add a plank.':'.');
+  if(delivered.length) return delivered.join(' + ')+' filed. Cut the next part.';
+  if(!activePart()) return 'Choose an offcut from the stock rack.';
+  return st.cuts?'Tap a piece to select it. Tap a grid line to set the saw.':'Set the saw with + / − or tap a grid line.';
+}
+function begin(j=0, carry=[]) {
+  if(!isRun()||!j)filed=[];
+  const ledger = j&&isRun()?{bought:st.bought,total:st.total}:{bought:0,total:0};
+  st={j,stock:[],idx:0,nextStock:1,nextPiece:1,active:1,selected:1,axis:'V',mark:1,cuts:0, ...ledger, message:''};
+  if(isRun()&&j) carry.forEach(p=>addBlank(p.w,p.h));
+  else addBlank(isRun()?contracts[mode].w:current().w,isRun()?contracts[mode].h:current().h,true);
+  if(st.stock.length) {
+    st.active=st.stock.slice().sort((a,b)=>b.w*b.h-a.w*a.h)[0].id;
+    st.selected=stock().pieces[0].id;
+  }
+  const delivered=fileParts();
+  st.message=(isRun()&&!j?(mode==='lyric'?'Opening night: five tickets, one plank. No wood to spare.':mode==='ferry'?'New commission: four tickets for the ferry landing, one plank.':'One plank, four jobs. Check what’s coming before you cut.'):note(delivered));
+  log=[];
+  jobStart=snap();
+  draw();
+}
+function switchMode(next) {
+  if(mode===next) return;
+  sessionByMode[mode]=benchSnapshot();
+  mode=next;
+  if(isRun())lastContract=mode;
+  if(sessionByMode[mode]) {
+    restoreBench(sessionByMode[mode]);
+    draw();
+  } else {
+    schedule=false;
+    begin();
+  }
+}
+function saw() {
+  const p=activePart(), m=st.mark;
+  if(!p||complete()||m<1||m>=span()) return;
+  historyPush();
+  const a={...p,id:st.nextPiece++}, b={...p,id:st.nextPiece++};
+  if(st.axis==='V'){a.w=m;b.x+=m;b.w-=m}
+  else {a.h=m;b.y+=m;b.h-=m}
+  stock().pieces.splice(stock().pieces.indexOf(p),1,a,b);
+  st.selected=a.id;
+  st.cuts++;
+  st.total++;
+  st.message=note(fileParts());
+  draw();
+  const mat=document.querySelector('.mat');
+  mat.classList.remove('cut-feedback');
+  void mat.offsetWidth;
+  mat.classList.add('cut-feedback');
+  if(complete()) el('next').focus({preventScroll:true});
+}
+// The cinema’s spare boards must be long enough for its final rail.
+const resupplySize=()=>contracts[mode]?.resupply||[6,4];
+function restock() {
+  if(complete()) return;
+  historyPush();
+  addBlank(...resupplySize(),true);
+  st.bought++;
+  st.axis='V';
+  st.mark=1;
+  st.message=note(fileParts());
+  draw();
+}
+function rerenderWithFocus(selector) {
+  draw();
+  if(selector) svg.querySelector(selector)?.focus({preventScroll:true});
+}
+function selectWood(id,event=null) {
+  if(complete()) return;
+  const p=stock()?.pieces.find(k=>k.id===id&&!k.used);
+  if(!p) return;
+  const already=st.selected===id;
+  st.selected=id;
+  normalize();
+  if(already&&event&&span()>1) {
+    const matrix=svg.getScreenCTM(), pos=new DOMPoint(event.clientX,event.clientY);
+    if(matrix) {
+      const model=pos.matrixTransform(matrix.inverse());
+      const step=st.axis==='V'?(model.x-boardMetrics.ox)/boardMetrics.unit-p.x:(model.y-boardMetrics.oy)/boardMetrics.unit-p.y;
+      const nearest=Math.round(step);
+      if(nearest>=1&&nearest<span()&&Math.abs(step-nearest)*boardMetrics.unit<=16) st.mark=nearest;
+    }
+  }
+  st.message='Selected '+size(p.w,p.h)+' in. '+(span()>1?axisName()+' at '+st.mark+'″.':'Too small to cut.');
+  rerenderWithFocus(event?null:'[data-id="'+id+'"]');
+}
+function selectBlank(id) {
+  if(st.active===id)return;
+  st.active=id;
+  normalize();
+  st.message=note();
+  draw();
+  el('blanks').querySelector('[data-blank="'+id+'"]')?.focus({preventScroll:true});
+}
+function adjust(d) {
+  if(span()<2||complete())return;
+  st.mark=Math.max(1,Math.min(st.mark+d,span()-1));
+  st.message=axisName()+' set at '+st.mark+'″.';
+  draw();
+}
+function changeAxis() {
+  const p=activePart();
+  if(!p||complete()||(st.axis==='V'?p.h:p.w)<=1) return;
+  st.axis=st.axis==='V'?'H':'V';
+  st.mark=1;
+  normalize();
+  st.message=axisName()+' set at '+st.mark+'″.';
+  draw();
+}
+function displayTicket() {
+  const J=current(), end=complete(), final=end&&st.j===lineup().length-1;
+  el('folio').textContent=String(st.j+1).padStart(2,'0')+' / '+String(lineup().length).padStart(2,'0');
+  el('jobNo').textContent='Nº '+String(st.j+(isRun()?contracts[mode].first:14));
+  el('job').textContent=J.name;
+  el('desc').textContent=J.desc;
+  el('orders').innerHTML=J.parts.map(([s,w,h],i)=>'<li class="'+(i<st.idx?'done':'')+'"><span>'+(i<st.idx?'✓ ':i===st.idx?'› ':'· ')+s+'</span><b>'+size(w,h)+'</b></li>').join('');
+  el('pencil').textContent=isRun()?'Use what you have. Unfiled pieces go back on the rack after each ticket.':'Set the pieces aside in order. Exact sizes file automatically.';
+  el('draft').innerHTML='<g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="'+sketches[J.art]+'"/></g><path d="M8 60l7 1m-4-5-1 10m144-49 7-2m-4-3 1 9" fill="none" stroke="#ae6950" stroke-width="1"/>';
+  el('note').textContent=st.message;
+  el('axis').textContent=(st.axis==='V'?'↕ ':'↔ ')+axisName();
+  el('axis').setAttribute('aria-label','Switch cut direction. Current: '+axisName());
+  const p=activePart();
+  el('axis').disabled=!p||end||(st.axis==='V'?p.h:p.w)<=1;
+  el('mark').textContent=span()>1?st.mark+'″':'—';
+  el('minus').disabled=st.mark<=1||end;
+  el('plus').disabled=st.mark>=span()-1||end;
+  el('cut').disabled=span()<2||end;
+  hide('cut',end);hide('next',!end);hide('resetRun',!isRun());hide('supply',end);
+  el('next').textContent=!final?'Next job →':isRun()?'New stock run ↺':'Replay tickets ↺';
+  const prior=isRun()&&!log.length?filed.at(-1):null;
+  el('undo').disabled=!log.length&&!prior;
+  el('undo').textContent=prior?'↶ Rewind ticket '+String(contracts[mode].first+prior.j):'↶ Undo';
+  el('undo').title=prior?'Undo the last move on '+lineup()[prior.j].name+' (Z)':'Undo your last bench move (Z)';
+  el('count').textContent=isRun()
+    ?st.bought+(st.bought===1?' EXTRA PLANK':' EXTRA PLANKS')+' · '+st.total+(st.total===1?' SAW CUT':' SAW CUTS')
+    :st.cuts+(st.cuts===1?' CUT':' CUTS')+' / '+st.idx+' OF '+J.parts.length+' PARTS FILED';
+  document.querySelector('.tools').classList.toggle('complete',end);
+}
+function displayMode() {
+  hide('runLedger',!isRun());
+  el('commission').value=lastContract;
+  if(isRun()){
+    const C=contracts[mode];
+    el('ledgerStock').textContent=size(C.w,C.h)+' IN. STARTING PLANK';
+  }
+  const [spareW,spareH]=resupplySize();
+  el('supply').textContent='Add '+spareW+'×'+spareH+' stock';
+  const best=bests[mode];
+  for(const [id,on] of [['campaignMode',isRun()],['classicMode',mode==='practice']]) el(id).setAttribute('aria-pressed',String(on));
+  hide('lookAhead',!isRun());
+  hide('schedule',!isRun()||!schedule);
+  el('lookAhead').setAttribute('aria-expanded',String(isRun()&&schedule));
+  if(schedule&&isRun()) {
+    const future=lineup().slice(st.j+1);
+    el('schedule').innerHTML='<strong>Score: fewer extra planks, then fewer cuts.</strong> Exact pieces file in ticket order; rotated sizes count.'+(best?' <span>Best: '+best.bought+(best.bought===1?' extra plank / ':' extra planks / ')+best.total+' cuts.</span>':'')+
+      (future.length?'<ul>'+future.map(J=>'<li>'+J.name+': '+J.parts.map(([,w,h])=>size(w,h)).join(' · ')+'</li>').join('')+'</ul>':'<p>This is the last ticket. The tally below is your run score.</p>');
+  }
+  hide('rack',!isRun());
+  const buttons=st.stock.filter(b=>avail(b).length||b.id===st.active).map(b=>'<button data-blank="'+b.id+'" aria-pressed="'+(b.id===st.active)+'" aria-label="Stock '+b.id+', '+size(b.w,b.h)+' inches">'+b.id+' / '+size(b.w,b.h)+'</button>').join('');
+  if(buttons!==el('blanks').innerHTML) {
+    const k=document.activeElement?.dataset.blank;
+    el('blanks').innerHTML=buttons;
+    for(const n of el('blanks').querySelectorAll('button'))n.onclick=()=>selectBlank(+n.dataset.blank);
+    if(k)el('blanks').querySelector('[data-blank="'+k+'"]')?.focus({preventScroll:true});
+  }
+}
+const noise=n=>{const a=Math.sin(n*165.271+12.725)*4358.545;return a-Math.floor(a)};
+let boardMetrics;
+function displayBoard() {
+  const B=stock(),end=complete();
+  if(!B){el('stock').textContent='RACK EMPTY';svg.innerHTML='<text x="340" y="207" text-anchor="middle" fill="#e3d5ae" font-size="28" font-family="Georgia">No stock left on the bench.</text>';return}
+  el('stock').textContent=size(B.w,B.h)+' IN. / '+(B.fresh?'FIR':'OFFCUT');
+  const unit=Math.min(516/B.w,298/B.h),ox=(680-B.w*unit)/2,oy=(408-B.h*unit)/2;
+  boardMetrics={unit,ox,oy};
+  let o='<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7 7 0" stroke="#293827" opacity=".16"/></pattern></defs>';
+  o+='<g fill="#c5aa65" stroke="#594b31"><rect x="'+ox+'" y="'+(oy-28)+'" width="'+(unit*B.w)+'" height="18"/><rect x="'+(ox-27)+'" y="'+oy+'" width="17" height="'+(unit*B.h)+'"/></g>';
+  for(let i=0;i<=2*B.w;i++) {
+    const x=ox+i*unit/2;
+    o+='<path d="M'+x+' '+(oy-10)+'v-'+(i%2?5:10)+'" stroke="#574727"/>';
+    if(i%2===0&&i<2*B.w)o+='<text x="'+(x+4)+'" y="'+(oy-15)+'" fill="#513c23" font-family="monospace" font-size="10">'+i/2+'</text>';
+  }
+  for(let i=0;i<=2*B.h;i++)o+='<path d="M'+(ox-10)+' '+(oy+i*unit/2)+'h-'+(i%2?5:10)+'" stroke="#574727"/>';
+  for(const p of B.pieces) {
+    const x=ox+p.x*unit+2,y=oy+p.y*unit+2,w=p.w*unit-4,h=p.h*unit-4,sel=!p.used&&p.id===st.selected;
+    const clickable=!p.used&&!end;
+    o+='<g class="'+(clickable?'stockPiece':'filed')+'" data-id="'+p.id+'" '+(clickable?'role="button" tabindex="0" aria-pressed="'+sel+'" aria-label="Select '+p.w+' by '+p.h+' inch wood"':'')+'>';
+    o+='<defs><clipPath id="p'+p.id+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/></clipPath></defs><rect class="edge" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="1" fill="'+(p.used?'#939c81':sel?'#d6a875':'#bf8b5d')+'" stroke="'+(sel?'#fff1b8':'#5f634d')+'" stroke-width="'+(sel?3:1)+'"/><g clip-path="url(#p'+p.id+')" fill="none">';
+    for(let i=0;i<Math.ceil(B.h*unit/6);i++){const yy=oy+i*6,delta=noise(i+4)*19-9;o+='<path d="M'+(ox-5)+' '+yy+' q95 '+delta+' 177 0 t176 -1 t180 1" stroke="#4d331d" opacity="'+(.12+noise(i+9)*.14)+'" stroke-width="'+(.5+noise(i+8))+'"/>'}
+    for(let k=0;k<4;k++){const kx=ox+(.17+k*.19)*B.w*unit,ky=oy+(.22+noise(k+33)*.58)*B.h*unit;for(let r=1;r<4;r++)o+='<path d="M'+(kx-r*13)+' '+ky+' q'+(r*11)+' '+(-r*3.5)+' '+(r*23)+' -1 q'+(-r*10)+' '+(r*3.1)+' '+(-r*23)+' 1" stroke="#744c30" stroke-width=".8" opacity=".4"/>'}
+    for(let i=1;i<p.w;i++)o+='<path d="M'+(x-2+unit*i)+' '+y+'v'+h+'" stroke="#784f30" stroke-width=".9" stroke-dasharray="2 6" opacity=".7"/>';
+    for(let i=1;i<p.h;i++)o+='<path d="M'+x+' '+(y-2+unit*i)+'h'+w+'" stroke="#784f30" stroke-width=".9" stroke-dasharray="2 6" opacity=".7"/>';
+    if(p.used)o+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="url(#hatch)"/>';
+    o+='</g><text x="'+(x+7)+'" y="'+(y+19)+'" fill="'+(p.used?'#2d473a':'#583b26')+'" font-family="monospace" font-weight="bold" font-size="14">'+(p.used?'✓ ':'')+p.w+'×'+p.h+'</text>';
+    if(sel&&span()>1&&!end) {
+      const xx=x-2+st.mark*unit, yy=y-2+st.mark*unit;
+      const d=st.axis==='V'?'M'+xx+' '+(y-6)+'v'+(h+12):'M'+(x-6)+' '+yy+'h'+(w+12);
+      o+='<path d="'+d+'" stroke="#fff3c5" stroke-width="6"/><path d="'+d+'" stroke="#9f2d16" stroke-width="3" stroke-dasharray="8 4"/>';
+    }
+    if(clickable)o+='<rect class="hit" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>';
+    o+='</g>';
+  }
+  const focusedId=document.activeElement?.classList?.contains('stockPiece')?document.activeElement.dataset.id:null;
+  svg.innerHTML=o;
+  for(const n of svg.querySelectorAll('.stockPiece')) {
+    n.onclick=e=>selectWood(+n.dataset.id,e);
+    n.onkeydown=e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();selectWood(+n.dataset.id)}
+    };
+  }
+  if(focusedId)svg.querySelector('[data-id="'+focusedId+'"]')?.focus({preventScroll:true});
+}
+function draw(){saveBench();displayTicket();displayMode();displayBoard()}
+
+el('campaignMode').onclick=()=>switchMode(lastContract);
+el('commission').onchange=e=>switchMode(e.target.value);
+el('classicMode').onclick=()=>switchMode('practice');
+el('lookAhead').onclick=()=>{schedule=!schedule;saveBench();displayMode()};
+el('axis').onclick=changeAxis;
+el('plus').onclick=()=>adjust(1);
+el('minus').onclick=()=>adjust(-1);
+el('cut').onclick=saw;
+el('supply').onclick=restock;
+el('undo').onclick=()=>{
+  if(log.length){st=JSON.parse(log.pop());draw();return}
+  if(!isRun()||!filed.length)return;
+  const prior=filed.pop();
+  jobStart=prior.jobStart;
+  log=prior.log;
+  st=JSON.parse(log.pop());
+  st.message='Reopened '+current().name+'. Last move undone; the wood and tally are back where they were.';
+  draw();
+};
+el('reset').onclick=()=>{if(log.length){st=JSON.parse(jobStart);log=[];draw()}};
+el('resetRun').onclick=()=>{if(st.j===0&&!log.length||window.confirm('Start a new stock run? This clears the current tickets.'))begin()};
+el('next').onclick=()=>{
+  if(!complete())return;
+  const next=st.j+1;
+  if(next===lineup().length)begin();
+  else {
+    // No-action jobs (parts filed directly from the rack) are not undo stops.
+    if(isRun()&&log.length)filed.push({j:st.j,jobStart,log});
+    begin(next,allParts().filter(p=>!p.used));
+  }
+  el('job').setAttribute('tabindex','-1');
+  el('job').focus({preventScroll:true});
+};
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.target?.closest?.('select, input, textarea, [contenteditable=true]'))return;
+  const k=e.key.toLowerCase();
+  if(!['arrowleft','arrowup','arrowright','arrowdown','r','z'].includes(k))return;
+  if(complete()&&k!=='z')return;
+  e.preventDefault();
+  if(k==='r')changeAxis();
+  else if(k==='z')el('undo').click();
+  else adjust(k==='arrowleft'||k==='arrowup'?-1:1);
+});
+
+function boot() {
+  try {
+    const saved=JSON.parse(localStorage.getItem(saveKey));
+    if(saved&&(Object.hasOwn(contracts,saved.mode)||saved.mode==='practice')) {
+      mode=saved.mode;
+      Object.assign(sessionByMode,saved.sessionByMode);
+      bests=saved.bests||{run:saved.best};
+      lastContract=isRun()?mode:(Object.hasOwn(contracts,saved.lastContract)?saved.lastContract:'run');
+      restoreBench(sessionByMode[mode]);
+      if(!current()||!Array.isArray(st.stock)||!Array.isArray(log)) throw Error('Invalid save');
+      draw();
+      return;
+    }
+  } catch {}
+  mode='run';
+  begin();
+}
+boot();

@@ -1,5 +1,5 @@
 # Offcut Orders
 
-**[Play Offcut Orders](https://five-quick-games.ramzia.chatgpt.site/offcut/)**
+[Open the playtest](https://five-quick-games.ramzia.chatgpt.site/offcut/)
 
-A workshop puzzle about filling orders from one plank. Play in a phone or desktop browser.
+A workshop puzzle about filling orders from one plank. This repository contains the browser play build only.

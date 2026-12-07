@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#223a30">
+<title>Offcut Orders • Harker Joinery</title>
+<link rel="stylesheet" href="workshop.css">
+</head>
+<body>
+<div class="workbench">
+  <header>
+    <div class="brand"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M5 42 25 9l6 11 7-12 18 34H5Z M10 48h43" fill="none" stroke="currentColor" stroke-width="4"/><path d="m18 32 6-8 6 9" fill="none" stroke="currentColor" stroke-width="3"/></svg><div>HARKER<br>JOINERY</div></div>
+    <div class="mast"><span>THE STOCKROOM SERIES</span><h1>Offcut Orders</h1></div>
+    <div class="issue">WORKSHOP<br><b id="folio"></b></div>
+  </header>
+  <nav aria-label="Workshop modes" class="modeselect">
+    <div><button id="campaignMode" aria-pressed="true">Stock run</button><button id="classicMode" aria-pressed="false">Practice tickets</button></div>
+    <button id="lookAhead" aria-expanded="false" aria-controls="schedule">Upcoming jobs</button>
+  </nav>
+  <div id="runLedger" class="runledger"><label for="commission">Commission</label><select id="commission" title="Choose a commission; each bench is saved separately"><option value="run">01 · Joinery round</option><option value="ferry">02 · Ferry kiosk</option><option value="lyric">03 · Lyric cinema</option></select><span id="ledgerStock"></span></div>
+  <div id="schedule" class="schedule" hidden></div>
+  <main>
+    <aside>
+      <div class="ticketTop"><span>JOB TICKET</span><span id="jobNo"></span></div>
+      <h2 id="job"></h2><p id="desc"></p>
+      <svg id="draft" viewBox="0 0 170 72" aria-hidden="true"></svg>
+      <ol id="orders"></ol>
+      <div class="pencil" id="pencil"></div>
+    </aside>
+    <section class="mat">
+      <div class="matlabel"><span>BENCH / FACE SIDE UP</span><span id="stock"></span></div>
+      <svg id="board" viewBox="0 0 680 408" role="group" aria-label="Cutting mat with selectable boards"></svg>
+      <div class="matlabel lower"><span>H.J. &amp; CO. &nbsp; FIG. 04</span><span>GRID: 1 IN.</span></div>
+      <div class="rack" id="rack" hidden><span aria-hidden="true">STOCK RACK</span><div id="blanks" aria-label="Select a piece of stock"></div><button id="supply">Add 6×4 stock</button></div>
+    </section>
+  </main>
+  <section class="tools">
+    <div class="status"><span class="kicker">BENCH NOTE</span><strong id="note" aria-live="polite"></strong></div>
+    <div class="buttons">
+      <button id="axis" title="Change cut direction (R)"></button>
+      <div class="step"><button id="minus" aria-label="Move cut one inch left or up">−</button><span id="mark"></span><button id="plus" aria-label="Move cut one inch right or down">+</button></div>
+      <button class="saw" id="cut">Saw cut</button><button id="next" class="saw" hidden>Next job →</button>
+    </div>
+  </section>
+  <footer><span id="count"></span><div><button id="undo">↶ Undo</button><button id="reset">Restart job</button><button id="resetRun" hidden>New run</button></div></footer>
+<div class="back"><a href="https://github.com/Ryambriel/offcut-play">GitHub</a></div>
+</div>
+<script src="game.js?v=lyric-cinema-1"></script>
+</body>
+</html>
