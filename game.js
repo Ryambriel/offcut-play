@@ -39,12 +39,21 @@ const orchardRun = [
   {name:'The picking seat',desc:'A broad, clean face for the apple picker to sit on.',parts:[['Seat',4,2]],art:4},
   {name:'The cross brace',desc:'Fit the brace between the legs. The knot can stay in the scrap.',parts:[['Brace',3,2]],art:5}
 ];
+// An arrow on a part locks it to width × height on the bench. The plank's
+// grain remains aligned to the width on every offcut.
+const loomRun = [
+  {name:'The shuttle rest',desc:'A ledge to set the shuttle on between passes.',parts:[['Shuttle rest',4,1,true]],art:21},
+  {name:'The yarn tray',desc:'Put a tray under the frame for the spare skeins.',parts:[['Tray floor',5,3]],art:22},
+  {name:'The treadle',desc:'Two fittings for the pedal that lifts the threads.',parts:[['Treadle base',5,2],['Pedal stop',2,1,true]],art:23},
+  {name:'The loom bed',desc:'A broad bed to square up the old frame.',parts:[['Loom bed',4,3,true]],art:24}
+];
 const contracts = {
   run:{name:'Joinery round',w:8,h:6,jobs:stockRun,first:20},
   ferry:{name:'Ferry kiosk',w:9,h:6,jobs:ferryRun,first:30},
   lyric:{name:'Lyric cinema',w:10,h:7,jobs:lyricRun,first:40},
   organ:{name:'Street organ',w:11,h:8,jobs:organRun,first:50},
-  knot:{name:'Orchard stool',w:6,h:4,jobs:orchardRun,first:60,knot:[1,1]}
+  knot:{name:'Orchard stool',w:6,h:4,jobs:orchardRun,first:60,knot:[1,1]},
+  loom:{name:'Loom frame',w:8,h:6,jobs:loomRun,first:70}
 };
 const sketches = [
   'M13 39 89 13l59 17-76 28z M13 39v8l59 19 76-27v-9 M72 58v8 M23 39l65-21 46 12-64 23z M74 48l54-18',
@@ -68,7 +77,11 @@ const sketches = [
   'M22 48l64-23 50 14-67 24z M22 48v5l47 17 67-25v-6 M25 43l61-21 47 12-65 24z M28 38l58-20 44 10-63 23z M32 32l55-23 41 13-61 22z M32 32l-4 6m39 6v7m61-29 2 6 M47 28l38-14',
   'M24 44l63-20 49 14-66 23z M24 44v7l46 16 66-24v-5 M70 61v6 M44 45V29l6-2v18 M56 42V21l6-2v24 M68 38V15l6-2v24 M80 35V10l6-2v24 M100 40l13-4 9 3-14 5z',
   'M28 41l64-19 25 9-64 21z M28 41v6l25 10 64-21v-5 M53 52v5 M45 39l7-22 51-12-6 21z M58 24l31-8m-33 13 19-5 M48 43l43-13 M89 54l23-7 12 4-23 8z',
-  'M21 34l60-19 53 18-61 22z M21 34v14l52 18 61-24v-9 M73 55v11 M31 34l50-15 41 14-50 18z M43 32l32-9 M111 40l6-2v5l-6 2z M65 56l-6-2v6l6 2z'
+  'M21 34l60-19 53 18-61 22z M21 34v14l52 18 61-24v-9 M73 55v11 M31 34l50-15 41 14-50 18z M43 32l32-9 M111 40l6-2v5l-6 2z M65 56l-6-2v6l6 2z',
+  'M26 50l69-18 47 10-68 18z M26 50v6l48 10 68-18v-6 M74 60v6 M44 46V22l75-19 13 3v37 M49 22l75-16 M57 32l49-15 8 2-46 17z M63 40l55-16 12 3-52 17z',
+  'M21 31l94-19 27 15-94 22z M21 31v17l27 16 94-23V27 M48 49v15 M34 33l80-17 17 9-82 19z M56 34q-7-5 8-11t23 6q-8 6-19 6zm30-7q8-13 25-11 4 1 0 6t-25 9',
+  'M30 52l60-25 49 9-61 26z M30 52v6l48 10 61-26v-6 M78 62v6 M47 50l71-38 8 3-69 39z M63 53l22-13 10 2-24 13zm15-24 44-15 M111 45l12-5 11 4-13 5z',
+  'M19 40l86-28 45 15-89 28z M19 40v9l42 16 89-27V27 M61 55v10 M29 39l75-25 32 12-76 25z M45 41l65-22 M50 45l66-22 M56 47l66-21 M66 56l76-25'
 ];
 
 const el=id=>document.getElementById(id), svg=el('board');
@@ -96,9 +109,10 @@ const current=()=>lineup()[st.j];
 const stock=()=>st.stock.find(b=>b.id===st.active);
 const activePart=()=>stock()?.pieces.find(p=>p.id===st.selected&&!p.used);
 const complete=()=>st.idx===current().parts.length;
-const fit=(p,w,h)=>p.w===w&&p.h===h || p.w===h&&p.h===w;
-const canCut=(p,w,h)=>p.w>=w&&p.h>=h || p.w>=h&&p.h>=w;
+const fit=(p,w,h,grain=false)=>p.w===w&&p.h===h || !grain&&p.w===h&&p.h===w;
+const canCut=(p,w,h,grain=false)=>p.w>=w&&p.h>=h || !grain&&p.w>=h&&p.h>=w;
 const size=(w,h)=>w+' × '+h;
+const markedSize=(w,h,grain)=>size(w,h)+(grain?' <span class="grain-mark" role="img" aria-label="grain required">↔</span>':'');
 const span=()=>{const p=activePart();return !p?0:st.axis==='V'?p.w:p.h};
 const snap=()=>JSON.stringify(st);
 const avail=b=>b.pieces.filter(p=>!p.used);
@@ -122,8 +136,8 @@ function normalize() {
 function fileParts() {
   const delivered=[];
   while(!complete()) {
-    const [label,w,h]=current().parts[st.idx];
-    const match=allParts().find(p=>!p.used&&!p.knot&&fit(p,w,h));
+    const [label,w,h,grain]=current().parts[st.idx];
+    const match=allParts().find(p=>!p.used&&!p.knot&&fit(p,w,h,grain));
     if(!match) break;
     match.used=true;
     match.label=label;
@@ -140,7 +154,10 @@ function packable(stockDims, targets) {
   const n=targets.length;
   if(!n)return true;
   if(n>12)return true; // No shipped commission has more than nine parts.
-  const shapes=targets.map(([w,h])=>[Math.max(w,h),Math.min(w,h)]);
+  // The board's grain runs along x on every scrap. A grain-marked
+  // target cannot rotate, so transposed boxes and cuts aren't equivalent.
+  const directional=targets.some(([, , grain])=>grain);
+  const shapes=directional?targets:targets.map(([w,h])=>[Math.max(w,h),Math.min(w,h)]);
   const full=(1<<n)-1, area=new Uint16Array(full+1), maxW=new Uint8Array(full+1), maxH=new Uint8Array(full+1);
   for(let m=1;m<=full;m++){
     const bit=m&-m,[w,h]=shapes[31-Math.clz32(bit)],rest=m^bit;
@@ -149,8 +166,14 @@ function packable(stockDims, targets) {
   const memo=new Map();
   function box(w,h,m) {
     if(!m)return true;
-    if(w<h)[w,h]=[h,w];
-    if(area[m]>w*h||maxW[m]>w||maxH[m]>h)return false;
+    if(!directional&&w<h)[w,h]=[h,w];
+    if(area[m]>w*h||!directional&&(maxW[m]>w||maxH[m]>h))return false;
+    if(directional){
+      for(let left=m;left;left&=left-1){
+        const [a,b,grain]=shapes[31-Math.clz32(left&-left)];
+        if(!canCut({w,h},a,b,grain))return false;
+      }
+    }
     if((m&(m-1))===0)return true;
     // Unused margins do not have to be represented in the search.
     const key=(w*64+h)*4096+m;
@@ -158,11 +181,11 @@ function packable(stockDims, targets) {
     for(let a=(m-1)&m;a;a=(a-1)&m){
       const b=m^a;
       for(let x=1;x<w;x++)if(box(x,h,a)&&box(w-x,h,b)){memo.set(key,true);return true;}
-      if(w!==h)for(let y=1;y<h;y++)if(box(w,y,a)&&box(w,h-y,b)){memo.set(key,true);return true;}
+      if(directional||w!==h)for(let y=1;y<h;y++)if(box(w,y,a)&&box(w,h-y,b)){memo.set(key,true);return true;}
     }
     memo.set(key,false);return false;
   }
-  const wood=stockDims.filter(([w,h])=>shapes.some(([a,b])=>Math.max(w,h)>=a&&Math.min(w,h)>=b)).sort((a,b)=>b[0]*b[1]-a[0]*a[1]);
+  const wood=stockDims.filter(([w,h])=>shapes.some(([a,b,grain])=>canCut({w,h},a,b,grain))).sort((a,b)=>b[0]*b[1]-a[0]*a[1]);
   const room=[0];for(let i=wood.length-1;i>=0;i--)room.unshift(room[0]+wood[i][0]*wood[i][1]);
   const assigned=new Map();
   function place(i,m) {
@@ -212,27 +235,29 @@ let failureKey='', failureText='';
 function runFailure() {
   if(!isRun()||(complete()&&st.j===lineup().length-1))return '';
   if(st.bought)return 'This old run used spare boards. Restart to play with one board.';
-  const target=[...current().parts.slice(st.idx),...lineup().slice(st.j+1).flatMap(j=>j.parts)].map(([,w,h])=>[w,h]);
+  const target=[...current().parts.slice(st.idx),...lineup().slice(st.j+1).flatMap(j=>j.parts)].map(([,w,h,grain])=>grain?[w,h,grain]:[w,h]);
   const marked=mode==='knot';
   const wood=allParts().filter(p=>!p.used).map(({w,h,knot})=>marked?[w,h,...(knot||[-1,-1])]:[w,h]);
-  const key=JSON.stringify([target,wood]);
+  const key=JSON.stringify([mode,target,wood]);
   if(key===failureKey)return failureText;
   failureKey=key;
   const goal=current().parts[st.idx];
-  failureText=(marked?knotPackable(wood,target):packable(wood,target))?'':marked?'The remaining wood can’t make every piece clear of the knot.':goal&&!wood.some(([w,h])=>canCut({w,h},goal[1],goal[2]))
-    ?'No piece left is big enough for '+size(goal[1],goal[2])+'.'
+  failureText=(marked?knotPackable(wood,target):packable(wood,target))?''
+    :marked?'The remaining wood can’t make every piece clear of the knot.'
+    :mode==='loom'&&packable(wood,target.map(([w,h])=>[w,h]))?'The wood left can’t make every marked piece with the grain.'
+    :goal&&!wood.some(([w,h])=>canCut({w,h},goal[1],goal[2]))?'No piece left is big enough for '+size(goal[1],goal[2])+'.'
     :'The wood you have left can’t fill all the remaining orders.';
   return failureText;
 }
 function note(delivered=[]) {
   if(complete()) {
     if(!isRun()) return 'All parts filed in '+st.cuts+' cuts.';
-    if(st.j===lineup().length-1) return (mode==='knot'?'The orchard stool is ready. ':mode==='organ'?'The crank turns. Market day can begin. ':mode==='lyric'?'House lights on. Five tickets filed. ':mode==='ferry'?'Ferry kiosk fitted. ':'Four jobs filed. ')+(st.bought===0?'One plank, '+st.total+' cuts.':'Try again with fewer extra planks.');
+    if(st.j===lineup().length-1) return (mode==='loom'?'The loom is square again. ':mode==='knot'?'The orchard stool is ready. ':mode==='organ'?'The crank turns. Market day can begin. ':mode==='lyric'?'House lights on. Five tickets filed. ':mode==='ferry'?'Ferry kiosk fitted. ':'Four jobs filed. ')+(st.bought===0?'One plank, '+st.total+' cuts.':'Try again with fewer extra planks.');
     const remaining=allParts().filter(p=>!p.used).length;
     return remaining ? remaining+(remaining===1?' leftover piece goes':' leftover pieces go')+' with you to the next job.' : 'No wood left for the next job.';
   }
-  const [label,w,h]=current().parts[st.idx];
-  if(!allParts().some(p=>!p.used&&canCut(p,w,h))) return 'No piece left is big enough for '+size(w,h)+'. Undo a move or restart the practice job.';
+  const [label,w,h,grain]=current().parts[st.idx];
+  if(!allParts().some(p=>!p.used&&canCut(p,w,h,grain))) return 'No piece left is big enough for '+size(w,h)+'. Undo a move or restart the practice job.';
   if(delivered.length) return delivered.join(' + ')+' filed. Cut the next part.';
   if(!activePart()) return 'Pick another piece below the board.';
   return 'Move the saw line with + or −, then tap Make cut.';
@@ -282,7 +307,14 @@ function saw() {
   st.selected=a.id;
   st.cuts++;
   st.total++;
-  st.message=note(fileParts());
+  const delivered=fileParts();
+  st.message=note(delivered);
+  if(!delivered.length&&!complete()){
+    const [,w,h,grain]=current().parts[st.idx];
+    if(grain&&w!==h&&[a,b].some(q=>q.w===h&&q.h===w)){
+      st.message='That piece runs across the grain. Parts marked ↔ can’t turn.';
+    }
+  }
   draw();
   const mat=document.querySelector('.mat');
   mat.classList.remove('cut-feedback');
@@ -337,7 +369,7 @@ function changeAxis() {
   draw();
 }
 // Catalog par is proven by the developer-only guillotine solver; never suggest a cut.
-const catalogPar={run:5,ferry:6,lyric:7,organ:8,knot:3,practice:[2,2,3]};
+const catalogPar={run:5,ferry:6,lyric:7,organ:8,knot:3,loom:6,practice:[2,2,3]};
 function displayReceipt(end, final) {
   const show=end&&(!isRun()||final);
   const receipt=el('cutReceipt');
@@ -364,22 +396,25 @@ function displayTicket() {
   el('job').textContent=J.name;
   el('desc').textContent=J.desc;
   hide('knotLegend',mode!=='knot');
+  hide('grainLegend',mode!=='loom');
   const target=J.parts[st.idx];
   const goal=el('goal');
   goal.classList.toggle('done',won&&!failure);
   goal.classList.toggle('failed',!!failure);
-  const goalText=failure?'Run ended':won?'✓ Job complete':(J.parts.length>1?'Next piece: ':'Make one ')+size(target[1],target[2])+(J.parts.length>1?' ('+(st.idx+1)+' of '+J.parts.length+')':' piece');
-  if(goal.textContent!==goalText)goal.textContent=goalText;
+  const goalText=failure?'Run ended':won?'✓ Job complete':
+    (mode==='loom'?'Cut ':J.parts.length>1?'Next piece: ':'Make one ')+markedSize(target[1],target[2],target[3])+
+    (J.parts.length>1?' ('+(st.idx+1)+' of '+J.parts.length+')':mode==='loom'?'':' piece');
+  if(goal.innerHTML!==goalText)goal.innerHTML=goalText;
   hide('orders',J.parts.length===1);
-  el('orders').innerHTML=J.parts.map(([name,w,h],i)=>'<li class="'+(i<st.idx?'done':'')+'"><span>'+(i<st.idx?'✓ ':i===st.idx?'› ':'· ')+name+'</span><b>'+size(w,h)+'</b></li>').join('');
+  el('orders').innerHTML=J.parts.map(([name,w,h,grain],i)=>'<li class="'+(i<st.idx?'done':'')+'"><span>'+(i<st.idx?'✓ ':i===st.idx?'› ':'· ')+name+'</span><b>'+markedSize(w,h,grain)+'</b></li>').join('');
   el('pencil').textContent=isRun()?'Use what you have. Unfiled pieces go back on the rack after each ticket.':'Set the pieces aside in order. Exact sizes file automatically.';
   el('draft').innerHTML='<g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="'+sketches[J.art]+'"/></g><path d="M8 60l7 1m-4-5-1 10m144-49 7-2m-4-3 1 9" fill="none" stroke="#ae6950" stroke-width="1"/>';
-  const canFit=target&&allParts().some(p=>!p.used&&canCut(p,target[1],target[2]));
+  const canFit=target&&allParts().some(p=>!p.used&&canCut(p,target[1],target[2],target[3]));
   el('note').classList.toggle('short-stock',!!failure||!end&&!canFit);
   el('note').textContent=failure|| (end?note():!canFit?note():
     !st.cuts&&!st.bought&&st.j===0&&isRun()?
-      (mode==='knot'?'Three jobs for one stool, all from this board.':'Leftovers go to the next job. Try to finish on one board.'):
-      (st.message.includes(' filed.')||st.message.startsWith('Reopened '))?st.message:note());
+      (mode==='knot'?'Three jobs for one stool, all from this board.':mode==='loom'?'One plank, four jobs. Check what the later tickets need.':'Leftovers go to the next job. Try to finish on one board.'):
+      (st.message.includes(' filed.')||st.message.startsWith('Reopened ')||st.message.startsWith('That piece runs across'))?st.message:note());
   el('axis').textContent=axisName();
   el('axis').setAttribute('aria-label','Turn saw. Current direction: '+axisName());
   const p=activePart();
@@ -414,8 +449,8 @@ function displayMode() {
   el('lookAhead').setAttribute('aria-expanded',String(isRun()&&schedule));
   if(schedule&&isRun()) {
     const future=lineup().slice(st.j+1);
-    el('schedule').innerHTML='<strong>One board. Fewer cuts is better.</strong> Exact pieces file in ticket order; rotated sizes count.'+(best&&!best.bought?' <span>Best: '+best.total+' cuts.</span>':'')+
-      (future.length?'<ul>'+future.map(J=>'<li>'+J.name+': '+J.parts.map(([,w,h])=>size(w,h)).join(' · ')+'</li>').join('')+'</ul>':'<p>This is the last ticket. The tally below is your run score.</p>');
+    el('schedule').innerHTML=('<strong>One board. Fewer cuts is better.</strong> '+(mode==='loom'?'Only unmarked pieces can turn.':'Exact pieces file in ticket order; rotated sizes count.'))+(best&&!best.bought?' <span>Best: '+best.total+' cuts.</span>':'')+
+      (future.length?'<ul>'+future.map(J=>'<li>'+J.name+': '+J.parts.map(([,w,h,grain])=>markedSize(w,h,grain)).join(' · ')+'</li>').join('')+'</ul>':'<p>This is the last ticket. The tally below is your run score.</p>');
   }
   hide('rack',!isRun());
   const buttons=st.stock.filter(b=>avail(b).length||b.id===st.active).map(b=>'<button data-blank="'+b.id+'" aria-pressed="'+(b.id===st.active)+'" aria-label="Stock '+b.id+', '+size(b.w,b.h)+' inches'+(b.pieces.some(p=>p.knot)?', contains knot':'')+'">'+size(b.w,b.h)+(b.pieces.some(p=>p.knot)?' · knot':'')+'</button>').join('');
@@ -456,6 +491,10 @@ function displayBoard() {
     if(p.knot){
       const cx=x-2+(p.knot[0]+.5)*unit,cy=y-2+(p.knot[1]+.5)*unit;
       o+='<g aria-hidden="true" data-knot="true" transform="translate('+cx+' '+cy+') scale('+(unit/60)+')"><path d="M-22 3Q-17-6-9-10Q1-18 15-9L22-2Q10 13-1 13Q-13 14-22 3Z" fill="#cf9259" stroke="#55321f" stroke-width="2.5"/><path d="M-13 3Q-4-10 6-6Q12-5 14-1Q5 9-5 7Z" fill="#593822"/><path d="M-7 2Q-3-2 3-2" stroke="#f5cc91" stroke-width="2" fill="none"/></g>';
+    }
+    if(mode==='loom'&&!p.used){
+      const gx=x+10,gy=y+h-13;
+      o+='<path aria-hidden="true" data-grain="true" d="M'+gx+' '+gy+'h24m-20-4-4 4 4 4m16-8 4 4-4 4" fill="none" stroke="#743d26" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
     }
     if(p.used)o+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="url(#hatch)"/>';
     o+='</g><text x="'+(x+7)+'" y="'+(y+19)+'" fill="'+(p.used?'#2d473a':'#583b26')+'" font-family="monospace" font-weight="bold" font-size="14">'+(p.used?'✓ ':'')+p.w+'×'+p.h+'</text>';
