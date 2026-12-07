@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f0e6c6">
 <title>Offcut Orders • Harker Joinery</title>
-<meta name="apple-mobile-web-app-title" content="Offcut">
-<link rel="apple-touch-icon" sizes="180x180" href="offcut-icon-180.png">
-<link rel="icon" type="image/png" sizes="192x192" href="offcut-icon-192.png">
-<link rel="manifest" href="app.webmanifest">
 <link rel="stylesheet" href="workshop.css">
 <link rel="stylesheet" href="orderbook.css?v=1">
 <link rel="stylesheet" href="cutting-floor-1.css">
+<link rel="stylesheet" href="saw-plan-1.css">
+<meta name="apple-mobile-web-app-title" content="Offcut">
+<link rel="apple-touch-icon" sizes="180x180" href="offcut-icon-180.png">
+<link rel="icon" sizes="192x192" href="offcut-icon-192.png" type="image/png">
+<link rel="manifest" href="app.webmanifest">
 </head>
 <body class="desk-open">
 <section class="orderbook" id="orderBook" aria-labelledby="coverTitle">
@@ -54,23 +55,23 @@
       <div class="pencil" id="pencil"></div>
     </aside>
     <section class="mat">
-      <div class="matlabel"><span id="stock"></span></div>
+      <div class="matlabel" id="stockCaption"><span id="stock"></span></div>
       <svg id="board" viewBox="50 12 580 364" role="group" aria-label="Cutting mat with selectable boards"></svg>
       <div class="rack" id="rack" hidden><div id="blanks" aria-label="Select a piece of stock"></div><button id="supply">Add 6×4 stock</button></div>
     </section>
   </main>
   <section class="tools">
-    <div class="status"><strong id="note" aria-live="polite"></strong></div>
     <div class="buttons">
       <button id="axis" title="Change cut direction (R)"></button>
       <div class="step"><button id="minus" aria-label="Move cut one inch left or up">−</button><span id="mark"></span><button id="plus" aria-label="Move cut one inch right or down">+</button></div>
       <button class="saw" id="cut">Saw cut</button><button id="next" class="saw" hidden>Next job →</button>
     </div>
+    <div class="status"><strong id="note" aria-live="polite"></strong></div>
   </section>
   <footer><span id="count"></span><div><button id="undo">↶ Undo</button><button id="reset">Restart job</button><button id="resetRun" hidden>New run</button></div></footer>
 <div class="back"><a href="https://github.com/Ryambriel/offcut-play">GitHub</a></div>
 </div>
-<script src="game.js?v=lyric-cinema-1"></script>
+<script src="game.js?v=saw-plan-1"></script>
 <script src="orderbook.js?v=2"></script>
 </body>
 </html>

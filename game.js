@@ -243,7 +243,7 @@ function displayTicket() {
   el('pencil').textContent=isRun()?'Use what you have. Unfiled pieces go back on the rack after each ticket.':'Set the pieces aside in order. Exact sizes file automatically.';
   el('draft').innerHTML='<g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="'+sketches[J.art]+'"/></g><path d="M8 60l7 1m-4-5-1 10m144-49 7-2m-4-3 1 9" fill="none" stroke="#ae6950" stroke-width="1"/>';
   el('note').textContent=st.message;
-  el('axis').textContent=(st.axis==='V'?'↕ ':'↔ ')+axisName();
+  el('axis').textContent=axisName();
   el('axis').setAttribute('aria-label','Switch cut direction. Current: '+axisName());
   const p=activePart();
   el('axis').disabled=!p||end||(st.axis==='V'?p.h:p.w)<=1;
@@ -294,33 +294,35 @@ const noise=n=>{const a=Math.sin(n*165.271+12.725)*4358.545;return a-Math.floor(
 let boardMetrics;
 function displayBoard() {
   const B=stock(),end=complete();
-  if(!B){el('stock').textContent='RACK EMPTY';svg.innerHTML='<text x="340" y="207" text-anchor="middle" fill="#e3d5ae" font-size="28" font-family="Georgia">No stock left on the bench.</text>';return}
+  if(!B){el('stock').textContent='RACK EMPTY';svg.innerHTML='<text x="340" y="207" text-anchor="middle" fill="#31496c" font-size="28" font-family="Georgia">No stock left on the bench.</text>';return}
   el('stock').textContent=size(B.w,B.h)+' IN. / '+(B.fresh?'FIR':'OFFCUT');
   const unit=Math.min(516/B.w,298/B.h),ox=(680-B.w*unit)/2,oy=(408-B.h*unit)/2;
   boardMetrics={unit,ox,oy};
   let o='<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7 7 0" stroke="#293827" opacity=".16"/></pattern></defs>';
-  o+='<g fill="#c5aa65" stroke="#594b31"><rect x="'+ox+'" y="'+(oy-28)+'" width="'+(unit*B.w)+'" height="18"/><rect x="'+(ox-27)+'" y="'+oy+'" width="17" height="'+(unit*B.h)+'"/></g>';
+  o+='<g fill="#f8eed5" stroke="#24446b"><rect x="'+ox+'" y="'+(oy-28)+'" width="'+(unit*B.w)+'" height="18"/><rect x="'+(ox-27)+'" y="'+oy+'" width="17" height="'+(unit*B.h)+'"/></g>';
   for(let i=0;i<=2*B.w;i++) {
     const x=ox+i*unit/2;
-    o+='<path d="M'+x+' '+(oy-10)+'v-'+(i%2?5:10)+'" stroke="#574727"/>';
-    if(i%2===0&&i<2*B.w)o+='<text x="'+(x+4)+'" y="'+(oy-15)+'" fill="#513c23" font-family="monospace" font-size="10">'+i/2+'</text>';
+    o+='<path d="M'+x+' '+(oy-10)+'v-'+(i%2?5:10)+'" stroke="#24446b"/>';
+    if(i%2===0&&i<2*B.w)o+='<text x="'+(x+4)+'" y="'+(oy-15)+'" fill="#24446b" font-family="monospace" font-size="10">'+i/2+'</text>';
   }
-  for(let i=0;i<=2*B.h;i++)o+='<path d="M'+(ox-10)+' '+(oy+i*unit/2)+'h-'+(i%2?5:10)+'" stroke="#574727"/>';
+  for(let i=0;i<=2*B.h;i++)o+='<path d="M'+(ox-10)+' '+(oy+i*unit/2)+'h-'+(i%2?5:10)+'" stroke="#24446b"/>';
   for(const p of B.pieces) {
     const x=ox+p.x*unit+2,y=oy+p.y*unit+2,w=p.w*unit-4,h=p.h*unit-4,sel=!p.used&&p.id===st.selected;
     const clickable=!p.used&&!end;
     o+='<g class="'+(clickable?'stockPiece':'filed')+'" data-id="'+p.id+'" '+(clickable?'role="button" tabindex="0" aria-pressed="'+sel+'" aria-label="Select '+p.w+' by '+p.h+' inch wood"':'')+'>';
-    o+='<defs><clipPath id="p'+p.id+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/></clipPath></defs><rect class="edge" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="1" fill="'+(p.used?'#939c81':sel?'#d6a875':'#bf8b5d')+'" stroke="'+(sel?'#fff1b8':'#5f634d')+'" stroke-width="'+(sel?3:1)+'"/><g clip-path="url(#p'+p.id+')" fill="none">';
-    for(let i=0;i<Math.ceil(B.h*unit/6);i++){const yy=oy+i*6,delta=noise(i+4)*19-9;o+='<path d="M'+(ox-5)+' '+yy+' q95 '+delta+' 177 0 t176 -1 t180 1" stroke="#4d331d" opacity="'+(.12+noise(i+9)*.14)+'" stroke-width="'+(.5+noise(i+8))+'"/>'}
-    for(let k=0;k<4;k++){const kx=ox+(.17+k*.19)*B.w*unit,ky=oy+(.22+noise(k+33)*.58)*B.h*unit;for(let r=1;r<4;r++)o+='<path d="M'+(kx-r*13)+' '+ky+' q'+(r*11)+' '+(-r*3.5)+' '+(r*23)+' -1 q'+(-r*10)+' '+(r*3.1)+' '+(-r*23)+' 1" stroke="#744c30" stroke-width=".8" opacity=".4"/>'}
-    for(let i=1;i<p.w;i++)o+='<path d="M'+(x-2+unit*i)+' '+y+'v'+h+'" stroke="#784f30" stroke-width=".9" stroke-dasharray="2 6" opacity=".7"/>';
-    for(let i=1;i<p.h;i++)o+='<path d="M'+x+' '+(y-2+unit*i)+'h'+w+'" stroke="#784f30" stroke-width=".9" stroke-dasharray="2 6" opacity=".7"/>';
+    o+='<defs><clipPath id="p'+p.id+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/></clipPath></defs><rect class="edge" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="1" fill="'+(p.used?'#d6dcd2':sel?'#f5cb87':'#e4b574')+'" stroke="'+(sel?'#233f64':'#6e6758')+'" stroke-width="'+(sel?3:1)+'"/><g clip-path="url(#p'+p.id+')" fill="none">';
+    for(let i=0;i<4;i++){
+      const yy=oy+(i+.48)*B.h*unit/4, a=9+noise(i+11)*13;
+      o+='<path d="M'+(ox-5)+' '+yy+' c92 '+a+' 142 '+(-a)+' 232 0 s153 '+(-a)+' 298 0" stroke="#93693e" opacity=".23" stroke-width="2"/>';
+    }
+    for(let i=1;i<p.w;i++)o+='<path d="M'+(x-2+unit*i)+' '+y+'v'+h+'" stroke="#6e5135" stroke-width="1.25" stroke-dasharray="2 7" opacity=".55"/>';
+    for(let i=1;i<p.h;i++)o+='<path d="M'+x+' '+(y-2+unit*i)+'h'+w+'" stroke="#6e5135" stroke-width="1.25" stroke-dasharray="2 7" opacity=".55"/>';
     if(p.used)o+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="url(#hatch)"/>';
     o+='</g><text x="'+(x+7)+'" y="'+(y+19)+'" fill="'+(p.used?'#2d473a':'#583b26')+'" font-family="monospace" font-weight="bold" font-size="14">'+(p.used?'✓ ':'')+p.w+'×'+p.h+'</text>';
     if(sel&&span()>1&&!end) {
       const xx=x-2+st.mark*unit, yy=y-2+st.mark*unit;
       const d=st.axis==='V'?'M'+xx+' '+(y-6)+'v'+(h+12):'M'+(x-6)+' '+yy+'h'+(w+12);
-      o+='<path d="'+d+'" stroke="#fff3c5" stroke-width="6"/><path d="'+d+'" stroke="#9f2d16" stroke-width="3" stroke-dasharray="8 4"/>';
+      o+='<path d="'+d+'" stroke="#f9e2b7" stroke-width="7"/><path d="'+d+'" stroke="#9c3628" stroke-width="3" stroke-dasharray="9 4"/>';
     }
     if(clickable)o+='<rect class="hit" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>';
     o+='</g>';
