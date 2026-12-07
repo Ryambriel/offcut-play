@@ -100,3 +100,9 @@ body:not(.desk-open){background:#e5e9e6;color:#203755}
 /* The cabinet fronts share the same joiner's mark, made with one saw pass. */
 #workingBench #pairLegend{margin:5px 7px 0;color:#533722;font:650 .83rem/1.35 system-ui,sans-serif}
 .tickets:has(#deskApothecary[hidden]) #deskLoom{border-bottom:1px solid var(--light-rule)}
+
+/* The rough stock edge is read the same way on the board and on the job slip. */
+.tickets:has(#deskWindow[hidden]) #deskApothecary{border-bottom:1px solid var(--light-rule)}
+#workingBench #edgeLegend{margin:5px 7px 0;color:#533722;font:650 .83rem/1.35 system-ui,sans-serif}
+.edge-swatch{display:inline-block;width:16px;height:7px;vertical-align:1px;background:#61402c;clip-path:polygon(0 0,100% 0,100% 75%,85% 60%,68% 92%,48% 65%,31% 100%,16% 71%,0 100%);margin-right:4px}
+.edge-tag{font-size:.72em;white-space:nowrap;margin-inline-start:.25em}
