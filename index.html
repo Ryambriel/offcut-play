@@ -7,6 +7,7 @@
 <title>Offcut Orders • Harker Joinery</title>
 <link rel="stylesheet" href="workshop.css">
 <link rel="stylesheet" href="orderbook.css?v=1">
+<link rel="stylesheet" href="cutting-floor-1.css">
 </head>
 <body class="desk-open">
 <section class="orderbook" id="orderBook" aria-labelledby="coverTitle">
@@ -30,7 +31,7 @@
 </section>
 <div class="workbench" id="workingBench" hidden>
   <header>
-    <button id="backToBook" class="back-to-book" type="button">← Order book</button>
+    <button id="backToBook" class="back-to-book" type="button">Order book</button>
     <div class="benchBrand" id="benchBrand">Offcut Orders</div>
     <button id="lookAhead" class="upcoming" aria-expanded="false" aria-controls="schedule">Upcoming jobs</button>
     <div class="issue">TICKET<br><b id="folio"></b></div>
@@ -42,21 +43,20 @@
   <div id="schedule" class="schedule" hidden></div>
   <main>
     <aside>
-      <div class="ticketTop"><span>JOB TICKET</span><span id="jobNo"></span></div>
+      <div class="ticketTop" hidden><span id="jobNo"></span></div>
       <h2 id="job"></h2><p id="desc"></p>
       <svg id="draft" viewBox="0 0 170 72" aria-hidden="true"></svg>
       <ol id="orders"></ol>
       <div class="pencil" id="pencil"></div>
     </aside>
     <section class="mat">
-      <div class="matlabel"><span>BENCH / FACE SIDE UP</span><span id="stock"></span></div>
-      <svg id="board" viewBox="0 0 680 408" role="group" aria-label="Cutting mat with selectable boards"></svg>
-      <div class="matlabel lower"><span>H.J. &amp; CO. &nbsp; FIG. 04</span><span>GRID: 1 IN.</span></div>
-      <div class="rack" id="rack" hidden><span aria-hidden="true">STOCK RACK</span><div id="blanks" aria-label="Select a piece of stock"></div><button id="supply">Add 6×4 stock</button></div>
+      <div class="matlabel"><span id="stock"></span></div>
+      <svg id="board" viewBox="50 12 580 364" role="group" aria-label="Cutting mat with selectable boards"></svg>
+      <div class="rack" id="rack" hidden><div id="blanks" aria-label="Select a piece of stock"></div><button id="supply">Add 6×4 stock</button></div>
     </section>
   </main>
   <section class="tools">
-    <div class="status"><span class="kicker">BENCH NOTE</span><strong id="note" aria-live="polite"></strong></div>
+    <div class="status"><strong id="note" aria-live="polite"></strong></div>
     <div class="buttons">
       <button id="axis" title="Change cut direction (R)"></button>
       <div class="step"><button id="minus" aria-label="Move cut one inch left or up">−</button><span id="mark"></span><button id="plus" aria-label="Move cut one inch right or down">+</button></div>
