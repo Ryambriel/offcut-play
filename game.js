@@ -288,6 +288,7 @@ function displayTicket() {
   hide('cut',end);hide('next',!end);hide('resetRun',!isRun());hide('supply',end);
   el('next').textContent=!final?'Next job →':isRun()?'New stock run ↺':'Replay tickets ↺';
   const prior=isRun()&&!log.length?filed.at(-1):null;
+  el('reset').disabled=!log.length;
   el('undo').disabled=!log.length&&!prior;
   el('undo').textContent=prior?'↶ Rewind ticket '+String(contracts[mode].first+prior.j):'↶ Undo';
   el('undo').title=prior?'Undo the last move on '+lineup()[prior.j].name+' (Z)':'Undo your last bench move (Z)';
@@ -403,8 +404,43 @@ el('undo').onclick=()=>{
   st.message='Reopened '+current().name+'. Last move undone; the wood and tally are back where they were.';
   draw();
 };
-el('reset').onclick=()=>{if(log.length){st=JSON.parse(jobStart);log=[];draw()}};
-el('resetRun').onclick=()=>{if(st.j===0&&!log.length||window.confirm('Start a new stock run? This clears the current tickets.'))begin()};
+// A restart discards the current job's undo history. Keep the pencil on the
+// harmless choice so a second tap or held Enter never throws work away.
+const rewindDialog=el('rewindDialog');
+let restartScope=null;
+function askRestart(scope) {
+  if(scope==='job'&&!log.length)return;
+  if(scope==='run'&&st.j===0&&!log.length){begin();return;}
+  restartScope=scope;
+  const whole=scope==='run';
+  el('resetTitle').textContent=whole?'Start this commission again?':'Restart this job?';
+  el('resetDetail').textContent=whole
+    ?stockName()+' returns to its first ticket and starting plank. Your personal best and other benches stay.'
+    :'Undo all moves on “'+current().name+'”? '+(isRun()?'Earlier tickets and the stock you brought in stay.':'Your other practice tickets stay as they are.');
+  el('discardTicket').textContent=whole?'Restart commission':'Restart job';
+  rewindDialog.returnValue='keep';
+  rewindDialog.showModal();
+  el('keepTicket').focus();
+}
+const stockName=()=>el('commission').selectedOptions[0].textContent.replace(/^\d+ · /,'');
+el('reset').onclick=()=>askRestart('job');
+el('resetRun').onclick=()=>askRestart('run');
+window.addEventListener('keydown',e=>{
+  if(!rewindDialog.open)return;
+  // Allow the dialog's native Escape, Tab and Enter behavior. Do not pass
+  // bench shortcuts through to the wood or let Escape leave the order book.
+  e.stopPropagation();
+},true);
+rewindDialog.querySelector('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const scope=restartScope;restartScope=null;
+  const discard=e.submitter?.value==='discard';
+  rewindDialog.close(discard?'discard':'keep');
+  if(!discard||!scope)return;
+  if(scope==='run')begin();
+  else {st=JSON.parse(jobStart);log=[];draw();}
+  const title=el('job');title.setAttribute('tabindex','-1');title.focus({preventScroll:true});
+});
 el('next').onclick=()=>{
   if(!complete())return;
   const next=st.j+1;

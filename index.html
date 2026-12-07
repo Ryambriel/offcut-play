@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="workshop.css">
 <link rel="stylesheet" href="orderbook.css?v=1">
 <link rel="stylesheet" href="cutting-floor-1.css">
-<link rel="stylesheet" href="saw-plan-1.css?v=pencil-gauge-1">
+<link rel="stylesheet" href="saw-plan-1.css?v=restart-slip-1">
 <meta name="apple-mobile-web-app-title" content="Offcut">
 <link rel="apple-touch-icon" sizes="180x180" href="offcut-icon-180.png">
 <link rel="icon" sizes="192x192" href="offcut-icon-192.png" type="image/png">
@@ -71,9 +71,14 @@
     <div class="status"><strong id="note" aria-live="polite"></strong></div>
   </section>
   <footer><span id="count"></span><div><button id="undo">↶ Undo</button><button id="reset">Restart job</button><button id="resetRun" hidden>New run</button></div></footer>
+<dialog id="rewindDialog" aria-labelledby="resetTitle" aria-describedby="resetDetail">
+  <form method="dialog"><h2 id="resetTitle"></h2><p id="resetDetail"></p>
+    <div class="rewind-actions"><button id="keepTicket" value="keep" autofocus>Keep playing</button><button id="discardTicket" value="discard"></button></div>
+  </form>
+</dialog>
 <div class="back"><a href="https://github.com/Ryambriel/offcut-play">GitHub</a></div>
 </div>
-<script src="game.js?v=pencil-gauge-1"></script>
+<script src="game.js?v=restart-slip-1"></script>
 <script src="orderbook.js?v=street-organ-1"></script>
 </body>
 </html>
