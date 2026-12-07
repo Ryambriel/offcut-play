@@ -83,3 +83,8 @@ body:not(.desk-open){background:#e5e9e6;color:#203755}
 #workingBench #goal.failed{color:#873123}
 #workingBench .run-ended .buttons{grid-template-columns:minmax(0,1fr)}
 #workingBench .run-ended #next{justify-self:end;padding-inline:1rem}
+
+.orderbook #deskKnot[hidden],#workingBench #knotLegend[hidden]{display:none}
+#workingBench #knotLegend{margin:4px 7px 0;color:#533722;font:650 .83rem/1.35 system-ui,sans-serif}
+#knotLegend span{color:#683d24}
+.tickets:has(#deskKnot[hidden]) #deskOrgan{border-bottom:1px solid var(--light-rule)}

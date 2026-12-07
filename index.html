@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="workshop.css">
 <link rel="stylesheet" href="orderbook.css?v=1">
 <link rel="stylesheet" href="cutting-floor-1.css">
-<link rel="stylesheet" href="saw-plan-1.css?v=one-board-1">
+<link rel="stylesheet" href="saw-plan-1.css?v=orchard-stool-1">
 <meta name="apple-mobile-web-app-title" content="Offcut">
 <link rel="apple-touch-icon" sizes="180x180" href="offcut-icon-180.png">
 <link rel="icon" sizes="192x192" href="offcut-icon-192.png" type="image/png">
@@ -30,6 +30,7 @@
         <button id="deskFerry" class="stub" data-bench="ferry"><span class="stubno" aria-hidden="true">02</span><span class="stubname">Ferry kiosk</span><span class="stubstate">4 jobs</span><span class="turn" aria-hidden="true"></span></button>
         <button id="deskLyric" class="stub" data-bench="lyric"><span class="stubno" aria-hidden="true">03</span><span class="stubname">Lyric cinema</span><span class="stubstate">5 jobs</span><span class="turn" aria-hidden="true"></span></button>
         <button id="deskOrgan" class="stub" data-bench="organ"><span class="stubno" aria-hidden="true">04</span><span class="stubname">Street organ</span><span class="stubstate">5 jobs</span><span class="turn" aria-hidden="true"></span></button>
+        <button id="deskKnot" class="stub" data-bench="knot" hidden><span class="stubno" aria-hidden="true">05</span><span class="stubname">Orchard stool</span><span class="stubstate">3 jobs</span><span class="turn" aria-hidden="true"></span></button>
       </nav>
     </div>
     <footer class="bookfoot"><button id="deskPractice" data-bench="practice">Practice cuts<span id="practiceState">Three short tickets</span></button><span aria-hidden="true" class="bookend"><i></i><i></i><i></i></span></footer>
@@ -45,7 +46,7 @@
   <nav aria-label="Workshop modes" class="modeselect">
     <div><button id="campaignMode" aria-pressed="true">Stock run</button><button id="classicMode" aria-pressed="false">Practice tickets</button></div>
   </nav>
-  <div id="runLedger" class="runledger"><label for="commission">Commission</label><select id="commission" title="Choose a commission; each bench is saved separately"><option value="run">01 · Joinery round</option><option value="ferry">02 · Ferry kiosk</option><option value="lyric">03 · Lyric cinema</option><option value="organ">04 · Street organ</option></select><span id="ledgerStock"></span></div>
+  <div id="runLedger" class="runledger"><label for="commission">Commission</label><select id="commission" title="Choose a commission; each bench is saved separately"><option value="run">01 · Joinery round</option><option value="ferry">02 · Ferry kiosk</option><option value="lyric">03 · Lyric cinema</option><option value="organ">04 · Street organ</option><option value="knot">05 · Orchard stool</option></select><span id="ledgerStock"></span></div>
   <div id="schedule" class="schedule" hidden></div>
   <main>
     <aside>
@@ -57,6 +58,7 @@
     </aside>
     <section class="mat">
       <div class="matlabel" id="stockCaption"><span id="stock"></span></div>
+      <p id="knotLegend" hidden><span aria-hidden="true">◉</span> Cut around the knot. Finished pieces must be clear.</p>
       <svg id="board" viewBox="50 12 580 364" role="group" aria-label="Cutting mat with selectable boards"></svg>
       <div class="rack" id="rack" hidden><div id="blanks" aria-label="Select a piece of stock"></div></div>
     </section>
@@ -78,7 +80,7 @@
 </dialog>
 <div class="back"><a href="https://github.com/Ryambriel/offcut-play">GitHub</a></div>
 </div>
-<script src="game.js?v=one-board-1"></script>
-<script src="orderbook.js?v=street-organ-1"></script>
+<script src="game.js?v=orchard-stool-1"></script>
+<script src="orderbook.js?v=orchard-stool-1"></script>
 </body>
 </html>

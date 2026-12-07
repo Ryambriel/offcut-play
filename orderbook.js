@@ -2,10 +2,17 @@
 (() => {
 'use strict';
 const book=document.querySelector('#orderBook'), bench=document.querySelector('#workingBench'), back=document.querySelector('#backToBook');
-const stockTitles={run:'Joinery round',ferry:'Ferry kiosk',lyric:'Lyric cinema',organ:'Street organ',practice:'Practice cuts'};
+const stockTitles={run:'Joinery round',ferry:'Ferry kiosk',lyric:'Lyric cinema',organ:'Street organ',knot:'Orchard stool',practice:'Practice cuts'};
 const deskButtons=Array.from(book.querySelectorAll('[data-bench]'));
 let lastDesk=null;
 function stamp(){
+  // Special stock is a later commission: don't change the first-visit menu.
+  let hasWork=mode==='knot'||Object.hasOwn(sessionByMode,'knot');
+  if(!hasWork) for(const [id,bench] of Object.entries(sessionByMode)){
+    if(!Object.hasOwn(contracts,id))continue;
+    try{if(JSON.parse(bench.state).total>0){hasWork=true;break;}}catch{}
+  }
+  document.querySelector('#deskKnot').hidden=!hasWork;
   for(const b of deskButtons) {
     const id=b.dataset.bench, jobs=id==='practice'?practice:contracts[id].jobs;
     const record=id===mode?benchSnapshot():sessionByMode[id];
