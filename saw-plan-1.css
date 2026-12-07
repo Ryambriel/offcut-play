@@ -53,3 +53,7 @@ body:not(.desk-open){background:#e5e9e6;color:#203755}
 #workingBench .cut-receipt:not([hidden]){display:grid;gap:4px;padding:3px 6px 3px 0;text-align:left;white-space:normal;color:var(--chalk)}
 #workingBench .cut-receipt strong{font:750 .94rem/1.1 system-ui,sans-serif}
 #workingBench .cut-receipt span{font:500 .78rem/1.3 ui-monospace,monospace}
+
+/* A pencil gauge beside the stock stamp: no ticket matching, only measurements. */
+#workingBench #stockCaption{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px;line-height:1.4}
+#cutPlan:not([hidden]){font:650 clamp(.73rem,1.35vw,.87rem)/1.4 ui-monospace,monospace;letter-spacing:-.025em;text-transform:none;background:var(--desk);padding-inline:3px;color:#253e59}

@@ -326,7 +326,18 @@ function displayMode() {
 }
 const noise=n=>{const a=Math.sin(n*165.271+12.725)*4358.545;return a-Math.floor(a)};
 let boardMetrics;
+// The gauge reads only the blade and selected stock, never the order or a solution.
+function displayCutPlan() {
+  const p=activePart(), m=st.mark, plan=el('cutPlan');
+  if(!plan)return; // A reopened home-screen tab may still carry the older markup.
+  plan.hidden=complete()||!p||m<1||m>=span();
+  if(plan.hidden){plan.textContent='';return;}
+  const rip=st.axis==='V', piece=(w,h)=>w+'×'+h;
+  plan.textContent=rip?'Left '+piece(m,p.h)+' · Right '+piece(p.w-m,p.h):
+    'Top '+piece(p.w,m)+' · Bottom '+piece(p.w,p.h-m);
+}
 function displayBoard() {
+  displayCutPlan();
   const B=stock(),end=complete();
   if(!B){el('stock').textContent='RACK EMPTY';svg.innerHTML='<text x="340" y="207" text-anchor="middle" fill="#31496c" font-size="28" font-family="Georgia">No stock left on the bench.</text>';return}
   el('stock').textContent=size(B.w,B.h)+' IN. / '+(B.fresh?'FIR':'OFFCUT');
