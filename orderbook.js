@@ -10,7 +10,7 @@ function stamp(){
     const id=b.dataset.bench, jobs=id==='practice'?practice:contracts[id].jobs;
     const record=id===mode?benchSnapshot():sessionByMode[id];
     let state;try{state=record&&JSON.parse(record.state);}catch{}
-    const j=state?.j,started=Number.isInteger(j)&&j>=0&&j<jobs.length&&(state.total||state.cuts||state.bought||j>0||state.idx>0);
+    const j=state?.j,started=Number.isInteger(j)&&j>=0&&j<jobs.length&&(state.total||state.cuts||state.bought||j>0||state.idx>0||state.mark!==1||state.axis!=='V');
     const finished=!!started&&j===jobs.length-1&&state.idx===jobs[j].parts.length;
     const label=finished?'Filed':started?'Resume '+(j+1)+'/'+jobs.length:id==='practice'?'Three short tickets':jobs.length+' jobs';
     b.querySelector('.stubstate, #practiceState').textContent=label;
@@ -21,16 +21,17 @@ function isBench(){return location.hash==='#bench'}
 function show(focus=false){
   const play=isBench();book.hidden=play;bench.hidden=!play;document.body.classList.toggle('desk-open',!play);
   if(!play)stamp();
-  else document.querySelector("#benchBrand").textContent=stockTitles[mode]||"Offcut Orders";
+  else {const prior=history.state?.offcutDesk;if(prior&&Object.hasOwn(stockTitles,prior)&&prior!==mode)switchMode(prior);
+    document.querySelector('#benchBrand').textContent=stockTitles[mode]||'Offcut Orders';}
   if(focus){
-    const target=play?document.querySelector('#job'):(lastDesk||deskButtons[0]);
+    const target=play?document.querySelector('#job'):(deskButtons.find(button=>button.dataset.bench===mode)||lastDesk||deskButtons[0]);
     if(play)target.setAttribute('tabindex','-1');
     target.focus({preventScroll:true});
   }
   window.scrollTo({top:0,behavior:'instant'});
 }
 function navigate(hash){
-  try{history.pushState(null,'',location.pathname+location.search+hash);show(true)}
+  try{history.pushState({offcutDesk:mode},'',location.pathname+location.search+hash);show(true)}
   catch{location.hash=hash;show(true)}
 }
 for(const b of deskButtons)b.addEventListener('click',()=>{
