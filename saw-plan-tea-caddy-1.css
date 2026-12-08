@@ -1,0 +1,173 @@
+/* A plywood puzzle on a laid-out paper pattern. Color has a job here. */
+body:not(.desk-open){background:#e5e9e6;color:#203755}
+#workingBench{--desk:#e5e9e6;--chalk:#203755;--dim:#415471;--rule:#7c8c99;--accent:#a53727;color:var(--chalk);min-height:100svh}
+#workingBench>header{border-bottom:2px solid #28486d;padding:0;min-height:47px}
+#workingBench header button{color:#203755;border:0;padding:0 2px;text-decoration:underline;text-underline-offset:4px}
+#workingBench .benchBrand{font:700 .76rem/1.2 system-ui;color:#425776}
+#workingBench main{margin:0;grid-template-columns:minmax(185px,.65fr) minmax(0,2.35fr);gap:15px;align-items:center}
+#workingBench aside{padding:10px 0}
+#workingBench #job{font:800 clamp(1.25rem,4.5vw,2.2rem)/1 system-ui;letter-spacing:-.045em;margin-bottom:6px}
+#workingBench #desc{color:#384d6e}
+#workingBench #orders li b{background:#28486d;color:#fff4d9;font-size:.85rem;padding:3px 6px}
+#workingBench #orders li.done b{background:#486749;color:#fff}
+#workingBench .mat{background-color:transparent;background-image:radial-gradient(#25456835 1px,transparent 1px);background-size:15px 15px}
+#workingBench .matlabel{color:#32486c;padding:6px 7px 0}
+#workingBench .rack{background:#e5e9e6;border-top:1px solid #8393a4;padding:0 0 3px}
+#workingBench .rack button{color:#28486d}
+#workingBench .rack button[aria-pressed=true]{color:#203755;box-shadow:inset 0 -2px #28486d}
+#workingBench .tools{display:flex;flex-direction:column;border-top:2px solid #28486d;gap:7px;padding:8px 0 4px}
+#workingBench .buttons{display:grid;grid-template-columns:minmax(74px,1fr) auto minmax(70px,1fr)}
+#workingBench .buttons button{color:#203755;border-color:#8595a3;font-weight:750}
+#workingBench .buttons .saw{color:#fff9ed;background:#a53727;border-color:#a53727}
+#workingBench .step{color:#203755}
+#workingBench .status{padding:1px 0 0}
+#workingBench footer button{color:#203755}
+#workingBench button:focus-visible,#workingBench select:focus-visible{outline:3px solid #a53727}
+#workingBench .schedule{background:#f8eed5;border-color:#36567c;color:#203755}
+@media(max-width:760px){
+ #workingBench main{gap:5px}
+ #workingBench aside{width:100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;padding:11px 0 0}
+ #workingBench #job{margin:0}
+ #workingBench #orders li{padding:1px 0}
+ #workingBench #orders li b{padding:3px 5px}
+ #workingBench #board{max-height:52svh}
+ #workingBench footer{min-height:44px}
+}
+/* Phone: leave the plan in the middle and put the saw where your thumb rests. */
+@media(max-width:760px) and (orientation:portrait){
+ #workingBench:not([hidden]){display:flex;flex-direction:column}
+ #workingBench main{flex:1;align-items:stretch;margin-bottom:6px}
+ #workingBench .mat{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+ #workingBench #board{margin:auto 0}
+ #workingBench .rack{padding-inline:4px}
+ #workingBench .tools{flex:none}
+ #workingBench>footer{flex:none}
+}
+@media(min-width:761px){
+ #workingBench .buttons{grid-template-columns:1fr auto 1.1fr;max-width:495px;margin-left:auto;width:100%}
+}
+
+/* Close the work ticket in the same spot as the saw, without another modal. */
+#workingBench .buttons.with-receipt{grid-template-columns:minmax(0,1fr) minmax(84px,auto);align-items:center}
+#workingBench .buttons.with-receipt #axis,#workingBench .buttons.with-receipt .step{display:none}
+#workingBench .cut-receipt:not([hidden]){display:grid;gap:4px;padding:3px 6px 3px 0;text-align:left;white-space:normal;color:var(--chalk)}
+#workingBench .cut-receipt strong{font:750 .94rem/1.1 system-ui,sans-serif}
+#workingBench .cut-receipt span{font:500 .78rem/1.3 ui-monospace,monospace}
+
+/* Keep the required piece separate from the work and its controls. */
+#workingBench #goal{display:block;flex:0 0 100%;margin:0;color:#223e62;font:750 clamp(1.05rem,3.8vw,1.3rem)/1.25 system-ui,sans-serif;letter-spacing:-.02em}
+#workingBench #goal.done,#workingBench #orders li.done{color:#315b3d}
+#workingBench #goal+ #desc{margin-top:6px}
+#workingBench #stockCaption{justify-content:flex-start;line-height:1.4;text-transform:none}
+#workingBench footer #supply{color:#415471;font-size:.73rem;font-weight:650}
+#workingBench .rack button[aria-pressed=true]{background:#d7e0e2}
+@media(max-width:760px){
+ #workingBench #orders{flex:0 0 100%;gap:2px 12px}
+ #workingBench #orders li{font-size:.72rem}
+ #workingBench .buttons button{white-space:normal}
+ #workingBench .step button{min-width:36px}
+}
+@media(max-width:390px){#workingBench footer #supply{padding-inline:2px}}
+/* A restart is a separate slip, not another live tool on the bench. */
+#rewindDialog{box-sizing:border-box;width:min(23rem,calc(100vw - 28px));max-width:none;padding:1.15rem 1.25rem;border:2px solid #294769;border-top:5px solid #a53727;background:#faf2df;color:#253e59;text-align:left}
+#rewindDialog::backdrop{background:rgb(32 47 58 / .55)}
+#rewindDialog h2{margin:0 0 .55rem;font:700 1.35rem/1.15 Georgia,serif;letter-spacing:0;text-transform:none}
+#rewindDialog p{margin:0 0 1rem;font:500 .94rem/1.4 system-ui,sans-serif}
+#rewindDialog .rewind-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+#rewindDialog button{flex:1;min-height:44px;padding:.4rem .5rem;font:650 .86rem/1.15 system-ui;border:1px solid #294769;cursor:pointer}
+#keepTicket{background:#294769;color:#fff8e8}
+#discardTicket{background:transparent;color:#873123}
+
+#workingBench #note.short-stock{color:#873123;font-weight:650}
+
+#workingBench #goal.failed{color:#873123}
+#workingBench .run-ended .buttons{grid-template-columns:minmax(0,1fr)}
+#workingBench .run-ended #next{justify-self:end;padding-inline:1rem}
+
+.orderbook #deskKnot[hidden],#workingBench #knotLegend[hidden]{display:none}
+#workingBench #knotLegend{margin:4px 7px 0;color:#533722;font:650 .83rem/1.35 system-ui,sans-serif}
+#knotLegend span{color:#683d24}
+.tickets:has(#deskKnot[hidden]) #deskOrgan{border-bottom:1px solid var(--light-rule)}
+
+
+/* Oxide grain marks on drawings and across the stock, not along the cut line. */
+.tickets:has(#deskLoom[hidden]) #deskKnot{border-bottom:1px solid var(--light-rule)}
+#workingBench #grainLegend{margin:5px 7px 0;color:#533722;font:650 .83rem/1.35 system-ui,sans-serif}
+#grainLegend span,#workingBench .grain-mark{color:#873123;font-weight:800}
+#workingBench #orders .grain-mark{color:inherit}
+#workingBench .grain-mark{margin-left:.25em}
+
+/* The cabinet fronts share the same joiner's mark, made with one saw pass. */
+#workingBench #pairLegend{margin:5px 7px 0;color:#533722;font:650 .83rem/1.35 system-ui,sans-serif}
+.tickets:has(#deskApothecary[hidden]) #deskLoom{border-bottom:1px solid var(--light-rule)}
+
+/* The rough stock edge is read the same way on the board and on the job slip. */
+.tickets:has(#deskWindow[hidden]) #deskApothecary{border-bottom:1px solid var(--light-rule)}
+#workingBench #edgeLegend{margin:5px 7px 0;color:#533722;font:650 .83rem/1.35 system-ui,sans-serif}
+.edge-swatch{display:inline-block;width:16px;height:7px;vertical-align:1px;background:#61402c;clip-path:polygon(0 0,100% 0,100% 75%,85% 60%,68% 92%,48% 65%,31% 100%,16% 71%,0 100%);margin-right:4px}
+.edge-tag{font-size:.72em;white-space:nowrap;margin-inline-start:.25em}
+
+/* Stamped brass stops on the packing shed sled. Labels also read without colour. */
+.tickets:has(#deskPacking[hidden]) #deskWindow{border-bottom:1px solid var(--light-rule)}
+#workingBench #stopLegend{margin:6px 8px 0;color:#4d3525;font:600 .81rem/1.38 system-ui,sans-serif}
+#stopLegend .stopface{display:flex;align-items:center;flex-wrap:wrap;gap:7px;color:#664b33}
+.stopface>span{font:700 .72rem/1.15 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.09em}
+.stopface b{display:inline-flex;align-items:center;gap:5px;font:600 .7rem/1.1 ui-monospace,monospace}
+.stopface i{font-style:normal;border:1px dashed #89725b;color:#5a4d42;padding:2px 4px;border-radius:1px}
+.stopface i.pinned{font-weight:750;border-style:solid;color:#3d301d;background:#f2d89f}
+#stopLegend p{margin:4px 0 0}
+
+/* A rejected job ticket belongs next to Restart, not over the board. */
+#workingBench .with-loss-slip .buttons.with-receipt{grid-template-columns:minmax(0,1fr) auto;column-gap:16px;max-width:none}
+#workingBench .with-loss-slip .loss-slip{border-left:3px solid #a53727;padding:4px 4px 4px 11px;gap:3px}
+#workingBench .with-loss-slip .loss-slip strong{font:700 .97rem/1.25 Georgia,serif;color:#783525}
+#workingBench .with-loss-slip .loss-slip span{font:500 .87rem/1.38 system-ui,sans-serif;color:#203755}
+#workingBench .with-loss-slip .status{display:none}
+@media(max-width:450px){#workingBench .with-loss-slip .buttons.with-receipt{column-gap:8px}#workingBench .with-loss-slip .loss-slip{padding-left:8px}}
+@media(max-width:350px){#workingBench .with-loss-slip .buttons.with-receipt{grid-template-columns:1fr}#workingBench .with-loss-slip #next{justify-self:stretch}}
+
+/* Dollmaker's bench: a hatched swarf band is visible without relying on colour. */
+.tickets:has(#deskDresser[hidden]) #deskPacking{border-bottom:1px solid var(--light-rule)}
+#workingBench #bladeLegend{margin:5px 7px 0;color:#513b27;font:600 .82rem/1.3 system-ui,sans-serif}
+.blade-sample{display:inline-block;width:20px;height:.73em;border:1px solid #805039;background:repeating-linear-gradient(135deg,#f2d5b3 0 3px,#805039 3px 4px);vertical-align:baseline}
+#dustTally:not(:empty){display:block;margin-top:3px;font:650 .71rem/1.2 ui-monospace,monospace;color:#664626}
+
+/* The inlay ticket uses little pieces of stock, not a coloured success gauge. */
+.tickets:has(#deskCaddy[hidden]) #deskDresser{border-bottom:1px solid var(--light-rule)}
+#workingBench #stripeLegend{margin:5px 7px 0;color:#513b27;font:600 .82rem/1.35 system-ui,sans-serif}
+.wood-chip{position:relative;display:inline-block;box-sizing:border-box;width:22px;height:12px;border:1px solid #745033;background:#ead3a5;vertical-align:-1px}
+.wood-chip.center::after,.wood-chip.rim::after{content:'';position:absolute;top:0;bottom:0;width:5px;background:#614936}
+.wood-chip.center::after{left:50%;transform:translateX(-50%)}
+.wood-chip.rim::after{right:0}
+.stripe-tag{font:650 .76em/1.25 system-ui,sans-serif;color:#503c29;white-space:nowrap}
+.stripe-tag .wood-chip{width:19px;height:10px;margin:0 3px 0 2px}
+#workingBench #orders .stripe-tag{display:block;margin-top:2px;color:inherit}
+
+/* Put the stock, saw and next ticket in the same landscape view. The
+   previous commission layouts and the order-book cover aren't affected. */
+@media(min-width:700px) and (max-height:540px) and (orientation:landscape){
+ #workingBench.caddy-bench{padding-block:2px}
+ #workingBench.caddy-bench>header{min-height:44px}
+ #workingBench.caddy-bench main{display:grid;grid-template-columns:minmax(175px,.71fr) minmax(0,2fr);align-items:center;gap:13px;margin:0}
+ #workingBench.caddy-bench aside{display:block;padding:4px 0}
+ #workingBench.caddy-bench #job{font-size:clamp(1.08rem,3vw,1.43rem);margin:0 0 4px}
+ #workingBench.caddy-bench #goal{font-size:1rem}
+ #workingBench.caddy-bench #desc{display:block;font-size:.78rem;line-height:1.22;margin:6px 0}
+ #workingBench.caddy-bench #orders{gap:0 7px}
+ #workingBench.caddy-bench #orders li{padding:1px 0;font-size:.72rem}
+ #workingBench.caddy-bench #orders li b{font-size:.72rem}
+ #workingBench.caddy-bench .mat{display:grid;grid-template-columns:minmax(145px,1fr) minmax(86px,.38fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"board size" "board pattern" "board rack";align-content:center;align-items:start;gap:2px 6px}
+ #workingBench.caddy-bench #board{grid-area:board;width:100%;height:max(144px,calc(100svh - 158px));max-height:325px}
+ #workingBench.caddy-bench #stockCaption{grid-area:size;padding:7px 2px 2px;font-size:.72rem}
+ #workingBench.caddy-bench #stripeLegend{grid-area:pattern;font-size:.73rem;line-height:1.2;margin:0 2px 3px}
+ #workingBench.caddy-bench #rack{grid-area:rack;max-height:max(56px,calc(100svh - 264px));overflow-y:auto;overscroll-behavior:contain;padding:1px 0}
+ #workingBench.caddy-bench #blanks{gap:0}
+ #workingBench.caddy-bench #blanks button{font-size:.67rem;padding:2px 3px;min-height:42px}
+ #workingBench.caddy-bench .tools{padding-top:4px;gap:2px}
+ #workingBench.caddy-bench .status strong{font-size:.73rem;line-height:1.2}
+ #workingBench.caddy-bench>footer{margin-block:0}
+}
+@media(min-width:761px) and (min-height:541px){
+ #workingBench.caddy-bench #board{max-height:min(58svh,500px)}
+ #workingBench.caddy-bench #draft{display:block;width:min(100%,170px);height:auto;margin:13px 0 7px;transform:rotate(-2deg);color:#695038}
+}
